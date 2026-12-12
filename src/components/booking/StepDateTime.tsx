@@ -1,18 +1,17 @@
 'use client'
 
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   Calendar as CalendarIcon,
-  Clock,
   Sun,
   Moon,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
   AlertCircle,
   Coffee,
   Info,
+  Check,
 } from 'lucide-react'
 import { ServiceItem } from '@/types/booking'
 import {
@@ -68,6 +67,9 @@ export const StepDateTime: React.FC<StepDateTimeProps> = ({
   // Horarios ya reservados (cupo = 1 por barbero). Se consulta al servidor y se refresca solo.
   const [bookedTimes, setBookedTimes] = useState<string[]>([])
   const [availabilityError, setAvailabilityError] = useState<boolean>(false)
+  // Fecha para la que ya llegó la disponibilidad (mientras tanto se muestran horarios en carga)
+  const [loadedFor, setLoadedFor] = useState<string>('')
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     if (!selectedDate) return
@@ -84,11 +86,16 @@ export const StepDateTime: React.FC<StepDateTimeProps> = ({
         if (!cancelled && data?.success && Array.isArray(data.bookedTimes)) {
           setBookedTimes(data.bookedTimes)
           setAvailabilityError(false)
+          setLoadedFor(selectedDate)
         } else if (!cancelled) {
           setAvailabilityError(true)
+          setLoadedFor(selectedDate)
         }
       } catch {
-        if (!cancelled) setAvailabilityError(true)
+        if (!cancelled) {
+          setAvailabilityError(true)
+          setLoadedFor(selectedDate)
+        }
       }
     }
 
@@ -225,339 +232,213 @@ export const StepDateTime: React.FC<StepDateTimeProps> = ({
   const isToday = selectedDate === minDateArgentina
   const allTodaySlotsPassed = isToday && availableSlotsList.length === 0
 
-  return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Title & Navigation Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-        <div>
-          <h2 className="text-xl md:text-2xl font-bold text-white flex items-center gap-2.5">
-            <CalendarIcon className="w-5 h-5 text-brand-400" />
-            <span>Fecha y Horario</span>
-          </h2>
-          <p className="text-sm text-zinc-400 mt-1">
-            Turnos de 30 minutos para <span className="text-white font-semibold">{service.name}</span>
-          </p>
-        </div>
-      </div>
+  const loadingSlots = !!selectedDate && loadedFor !== selectedDate
 
-      {/* Barra compacta de día seleccionado para móviles cuando el calendario está minimizado */}
+  const renderSlots = (slots: string[]) => (
+    <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
+      {slots.map((timeSlot) => {
+        const isSelected = selectedTime === timeSlot
+        const isPast = isPastTimeTodayArgentina(timeSlot, selectedDate)
+        const isBooked = !isPast && bookedTimes.includes(timeSlot)
+        const isBlocked = isPast || isBooked
+
+        return (
+          <motion.button
+            key={timeSlot}
+            type="button"
+            disabled={isBlocked}
+            aria-pressed={isSelected}
+            aria-label={`${timeSlot} horas${isBooked ? ', ocupado' : isPast ? ', ya pasó' : ''}`}
+            onClick={() => !isBlocked && onSelectTime(timeSlot)}
+            whileTap={!isBlocked && !reduceMotion ? { scale: 0.96 } : undefined}
+            className={`min-h-12 px-2 py-2 rounded-xl text-base font-semibold transition-colors border flex flex-col items-center justify-center leading-tight ${
+              isPast
+                ? 'text-zinc-600 bg-transparent border-white/[0.05] line-through cursor-not-allowed'
+                : isBooked
+                ? 'text-zinc-400 bg-zinc-900/60 border-danger/30 cursor-not-allowed'
+                : isSelected
+                ? 'bg-brand-600 text-on-brand border-brand-400 ring-2 ring-brand-400/50 cursor-pointer'
+                : 'bg-white/[0.04] border-white/[0.14] text-zinc-50 hover:border-brand-400 hover:bg-white/[0.07] cursor-pointer'
+            }`}
+          >
+            <span className={`inline-flex items-center gap-1 ${isBooked ? 'line-through' : ''}`}>
+              {isSelected && <Check className="w-4 h-4 stroke-[3]" aria-hidden />}
+              {timeSlot}
+            </span>
+            {isBooked && <span className="text-xs font-medium text-danger no-underline">Ocupado</span>}
+          </motion.button>
+        )
+      })}
+    </div>
+  )
+
+  const slotsSkeleton = (
+    <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5" aria-busy="true" aria-label="Cargando horarios">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="min-h-12 rounded-xl bg-white/[0.05] animate-pulse" />
+      ))}
+    </div>
+  )
+
+  return (
+    <div className="space-y-6">
+      <p className="text-sm text-zinc-300">
+        Turno de <strong className="text-zinc-50">{service.duration} min</strong> para{' '}
+        <strong className="text-zinc-50">{service.name}</strong>. Horario de Argentina.
+      </p>
+
+      {/* Día elegido (se compacta en celular una vez elegido) */}
       {isCalendarCollapsed && (
-        <div
-          role="button"
-          tabIndex={0}
+        <button
+          type="button"
           onClick={() => setIsCalendarCollapsed(false)}
-          className="sm:hidden p-3 rounded-2xl bg-zinc-900/60 border border-brand-500/30 flex items-center justify-between cursor-pointer hover:bg-zinc-900/80 transition-all shadow-md"
+          className="sm:hidden w-full min-h-14 p-3 rounded-2xl bg-zinc-900/60 border border-brand-500/40 flex items-center justify-between gap-3 text-left"
         >
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-brand-600/20 border border-brand-500/30 flex items-center justify-center text-brand-400">
-              <CalendarIcon className="w-4 h-4" />
-            </div>
-            <div>
-              <span className="text-xs text-zinc-400 uppercase font-medium block">Día seleccionado</span>
-              <span className="text-xs font-bold text-white capitalize">{friendlyDateText}</span>
-            </div>
-          </div>
-          <span className="text-xs font-semibold text-brand-300 bg-brand-500/10 border border-brand-500/20 px-2.5 py-1 rounded-full flex items-center gap-1">
-            <span>Cambiar día</span>
+          <span className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-brand-600/20 border border-brand-500/30 flex items-center justify-center text-brand-400">
+              <CalendarIcon className="w-4 h-4" aria-hidden />
+            </span>
+            <span>
+              <span className="block text-sm text-zinc-300">Día elegido</span>
+              <span className="block text-base font-semibold text-zinc-50 capitalize">{friendlyDateText}</span>
+            </span>
           </span>
-        </div>
+          <span className="text-sm font-medium text-brand-300">Cambiar</span>
+        </button>
       )}
 
-      {/* Date Carousel Section */}
+      {/* Selector de días */}
       <div className={`${isCalendarCollapsed ? 'hidden sm:block' : 'block'} space-y-3`}>
-        <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-brand-400" />
-            1. Selecciona el Día (Hora oficial de Argentina)
-          </label>
-
-          <div className="flex items-center gap-1.5">
-            <motion.button
-              type="button"
-              onClick={() => scrollCarousel('left')}
-              whileTap={{ scale: 0.92 }}
-              className="p-1.5 rounded-xl bg-zinc-900/60 border border-white/[0.08] hover:border-zinc-700 text-zinc-400 hover:text-white transition-all cursor-pointer"
-              aria-label="Días anteriores"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </motion.button>
-            <motion.button
-              type="button"
-              onClick={() => scrollCarousel('right')}
-              whileTap={{ scale: 0.92 }}
-              className="p-1.5 rounded-xl bg-zinc-900/60 border border-white/[0.08] hover:border-zinc-700 text-zinc-400 hover:text-white transition-all cursor-pointer"
-              aria-label="Próximos días"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </motion.button>
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-base font-semibold text-zinc-50">¿Qué día venís?</h3>
+          <div className="hidden sm:flex items-center gap-2">
+            {(['left', 'right'] as const).map((dir) => (
+              <button
+                key={dir}
+                type="button"
+                onClick={() => scrollCarousel(dir)}
+                aria-label={dir === 'left' ? 'Días anteriores' : 'Próximos días'}
+                className="w-11 h-11 rounded-xl bg-zinc-900/60 border border-white/[0.1] hover:border-white/30 text-zinc-300 flex items-center justify-center cursor-pointer"
+              >
+                {dir === 'left' ? <ChevronLeft className="w-5 h-5" aria-hidden /> : <ChevronRight className="w-5 h-5" aria-hidden />}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Carousel Container (Bloqueo estricto de días pasados con minDate) */}
-        <div
-          ref={carouselRef}
-          className="flex items-center gap-3 overflow-x-auto pb-3 pt-1 scroll-smooth snap-x snap-mandatory"
-        >
+        <div ref={carouselRef} className="flex items-stretch gap-2.5 overflow-x-auto pb-3 pt-1 -mx-1 px-1 scroll-smooth snap-x snap-mandatory">
           {availableDays.map((d) => {
             const isSelected = selectedDate === d.dateStr
             const isDisabled = d.isPast || !d.isOpen
+            const tag = d.isPast ? 'Pasó' : d.isSunday ? 'Cerrado' : d.isToday ? 'Hoy' : d.isTomorrow ? 'Mañana' : d.monthName
 
             return (
-              <motion.button
+              <button
                 key={d.dateStr}
                 type="button"
                 disabled={isDisabled}
+                aria-pressed={isSelected}
                 onClick={() => !isDisabled && handleDaySelect(d.dateStr)}
-                whileHover={!isDisabled ? { scale: 1.02 } : undefined}
-                whileTap={!isDisabled ? { scale: 0.97 } : undefined}
-                className={`snap-start shrink-0 w-24 sm:w-28 py-3 px-2 rounded-2xl flex flex-col items-center justify-center transition-all duration-200 border ${
+                className={`snap-start shrink-0 w-[76px] sm:w-24 min-h-[92px] py-2.5 px-1 rounded-2xl flex flex-col items-center justify-center gap-0.5 border transition-colors ${
                   isDisabled
-                    ? 'bg-zinc-950/40 border-zinc-900 text-zinc-600 opacity-40 cursor-not-allowed select-none'
+                    ? 'bg-transparent border-white/[0.06] text-zinc-600 cursor-not-allowed'
                     : isSelected
-                    ? 'bg-brand-600 border-brand-400 text-on-brand font-bold shadow-[0_0_20px_color-mix(in_oklab,var(--brand)_30%,transparent)] scale-[1.02] cursor-pointer'
-                    : 'bg-white/[0.03] border-white/[0.08] hover:border-zinc-700 hover:bg-white/[0.05] text-zinc-300 cursor-pointer'
+                    ? 'bg-brand-600 border-brand-400 text-on-brand ring-2 ring-brand-400/50 cursor-pointer'
+                    : 'bg-white/[0.04] border-white/[0.14] text-zinc-50 hover:border-brand-400 cursor-pointer'
                 }`}
               >
-                {/* Badge for Today / Tomorrow / Closed / Past */}
-                <span
-                  className={`text-xs uppercase font-bold tracking-wider mb-1 px-2 py-0.5 rounded-full ${
-                    d.isPast
-                      ? 'bg-zinc-900 text-zinc-600 border border-zinc-800'
-                      : d.isSunday
-                      ? 'bg-zinc-900 text-zinc-400 border border-zinc-800'
-                      : isSelected
-                      ? 'bg-white/20 text-white'
-                      : d.isToday
-                      ? 'bg-brand-500/15 text-brand-300 border border-brand-500/30'
-                      : 'text-zinc-400'
-                  }`}
-                >
-                  {d.isPast ? 'Pasado' : d.isSunday ? 'Cerrado' : d.isToday ? 'Hoy' : d.isTomorrow ? 'Mañana' : d.monthName}
+                <span className={`text-xs font-semibold uppercase tracking-wide ${isDisabled ? '' : isSelected ? 'opacity-90' : d.isToday || d.isTomorrow ? 'text-brand-300' : 'text-zinc-400'}`}>
+                  {tag}
                 </span>
-
-                <span
-                  className={`text-xs font-semibold ${
-                    isDisabled
-                      ? 'text-zinc-600'
-                      : isSelected
-                      ? 'text-white'
-                      : 'text-zinc-400'
-                  }`}
-                >
-                  {d.dayName}
-                </span>
-
-                <span
-                  className={`text-2xl font-black tracking-tight my-0.5 ${
-                    isDisabled
-                      ? 'text-zinc-600'
-                      : 'text-white'
-                  }`}
-                >
-                  {d.dayNumber}
-                </span>
-              </motion.button>
+                <span className="text-sm font-medium">{d.dayName}</span>
+                <span className="text-2xl font-bold leading-none">{d.dayNumber}</span>
+              </button>
             )
           })}
         </div>
+        <p className="text-sm text-zinc-400">Los días apagados son días en los que no atendemos.</p>
       </div>
 
-      {/* Time Slots Section con Aparición Instantánea y ref de auto-scroll */}
+      {/* Horarios */}
       <motion.div
         key={selectedDate}
         ref={timeSlotsRef}
-        initial={{ opacity: 0, y: 10 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2, ease: 'easeOut' }}
-        className="space-y-6 pt-2 scroll-mt-6"
+        className="space-y-5 pt-2 scroll-mt-24"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/[0.08] pb-2 gap-2">
-          <label className="text-xs font-semibold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-brand-400" />
-            2. Horarios Disponibles ({friendlyDateText})
-          </label>
-
-          {selectedTime && (
-            <span className="text-xs font-bold text-brand-300 bg-brand-500/15 px-2.5 py-1 rounded-full border border-brand-500/30 self-start sm:self-auto">
-              Horario elegido: {selectedTime} hs
-            </span>
-          )}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 className="text-base font-semibold text-zinc-50">
+            Horarios para <span className="capitalize">{friendlyDateText}</span>
+          </h3>
+          <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-300" aria-label="Referencias">
+            <li className="inline-flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded bg-white/[0.04] border border-white/[0.3]" aria-hidden />Libre</li>
+            <li className="inline-flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded bg-brand-600" aria-hidden />Elegido</li>
+            <li className="inline-flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded bg-zinc-900 border border-danger/50" aria-hidden />Ocupado</li>
+          </ul>
         </div>
 
         {notice && (
-          <div
-            role="alert"
-            className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300 flex items-center gap-2"
-          >
-            <AlertCircle className="w-4 h-4 shrink-0" />
+          <div role="alert" className="p-3.5 rounded-2xl bg-danger/10 border border-danger/40 text-sm text-zinc-100 flex items-start gap-2.5">
+            <AlertCircle className="w-5 h-5 text-danger shrink-0" aria-hidden />
             <span>{notice}</span>
           </div>
         )}
         {availabilityError && (
-          <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>No pudimos actualizar la disponibilidad en vivo. Si un horario ya estuviera ocupado, te avisaremos al confirmar.</span>
+          <div className="p-3.5 rounded-2xl bg-brand-600/10 border border-brand-500/30 text-sm text-zinc-200 flex items-start gap-2.5">
+            <AlertCircle className="w-5 h-5 text-brand-400 shrink-0" aria-hidden />
+            <span>No pudimos actualizar la disponibilidad en vivo. Si un horario ya estuviera ocupado, te avisamos al confirmar.</span>
           </div>
         )}
 
-        {/* Aviso si todos los turnos de hoy ya pasaron */}
         {allTodaySlotsPassed && (
-          <div className="p-4 rounded-2xl bg-zinc-900/60 border border-white/[0.08] text-zinc-300 flex items-start gap-3">
-            <Info className="w-5 h-5 text-brand-400 shrink-0 mt-0.5" />
-            <div className="text-xs space-y-1">
-              <p className="font-bold text-sm text-white">
-                Todos los turnos de hoy ({argentinaNow.timeStr} hs) han finalizado
-              </p>
-              <p className="text-zinc-400">
-                Por favor selecciona el día de mañana en el calendario superior para reservar tu horario.
-              </p>
+          <div className="p-4 rounded-2xl bg-zinc-900/60 border border-white/[0.1] text-zinc-200 flex items-start gap-3">
+            <Info className="w-5 h-5 text-brand-400 shrink-0 mt-0.5" aria-hidden />
+            <div className="text-sm space-y-1">
+              <p className="font-semibold text-base text-zinc-50">Ya no quedan turnos para hoy ({argentinaNow.timeStr} hs)</p>
+              <p className="text-zinc-300">Elegí otro día arriba para ver los horarios disponibles.</p>
             </div>
           </div>
         )}
 
-        {/* If Sunday / Closed */}
         {isSunday && (
-          <div className="p-6 rounded-2xl bg-zinc-900/40 border border-white/[0.08] text-center space-y-2">
-            <AlertCircle className="w-8 h-8 text-zinc-400 mx-auto" />
-            <h4 className="text-base font-bold text-white">El salón permanece cerrado los domingos</h4>
-            <p className="text-xs text-zinc-400">
-              Por favor selecciona un día de Lunes a Sábado en el calendario superior.
-            </p>
+          <div className="p-6 rounded-2xl bg-zinc-900/40 border border-white/[0.1] text-center space-y-2">
+            <AlertCircle className="w-8 h-8 text-zinc-400 mx-auto" aria-hidden />
+            <h4 className="text-base font-semibold text-zinc-50">Los domingos estamos cerrados</h4>
+            <p className="text-sm text-zinc-300">Elegí un día de lunes a sábado.</p>
           </div>
         )}
 
-        {/* Morning Shifts: 09:00 - 13:00 (Always on Mon-Sat) */}
-        {!isSunday && (
+        {!isSunday && !allTodaySlotsPassed && (
           <div className="space-y-2.5">
-            <div className="flex items-center justify-between text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-              <div className="flex items-center gap-2">
-                <Sun className="w-4 h-4 text-brand-400" />
-                <span>Turnos de Mañana (09:00 - 13:00)</span>
-              </div>
-              <span className="text-xs text-zinc-400 font-mono">30 min c/u</span>
+            <div className="flex items-center gap-2 text-sm font-semibold text-zinc-200">
+              <Sun className="w-4 h-4 text-brand-400" aria-hidden />
+              <span>Mañana</span>
+              <span className="font-normal text-zinc-400">· 09:00 a 13:00</span>
             </div>
-
-            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-              {groupedSlots.morning.map((timeSlot) => {
-                const isSelected = selectedTime === timeSlot
-                const isPast = isPastTimeTodayArgentina(timeSlot, selectedDate)
-                const isBooked = !isPast && bookedTimes.includes(timeSlot)
-                const isBlocked = isPast || isBooked
-
-                return (
-                  <motion.button
-                    key={timeSlot}
-                    type="button"
-                    disabled={isBlocked}
-                    aria-disabled={isBlocked}
-                    onClick={() => !isBlocked && onSelectTime(timeSlot)}
-                    whileHover={!isBlocked ? { scale: 1.03 } : undefined}
-                    whileTap={!isBlocked ? { scale: 0.97 } : undefined}
-                    className={`py-2.5 px-2 rounded-2xl text-xs md:text-sm font-bold transition-all duration-200 border flex flex-col items-center gap-0.5 ${
-                      isPast
-                        ? 'opacity-40 cursor-not-allowed line-through text-zinc-600 bg-zinc-950/40 border-zinc-900/60 select-none'
-                        : isBooked
-                        ? 'opacity-50 cursor-not-allowed text-zinc-400 bg-zinc-950/60 border-rose-500/20 select-none pointer-events-none'
-                        : isSelected
-                        ? 'bg-brand-600 text-on-brand border-brand-400 shadow-md shadow-brand-600/30 scale-[1.02] cursor-pointer'
-                        : 'bg-white/[0.03] border-white/[0.08] text-zinc-200 hover:border-zinc-600 hover:bg-white/[0.05] cursor-pointer'
-                    }`}
-                  >
-                    <span className={isBooked ? 'line-through' : ''}>{timeSlot} hs</span>
-                    {!isPast && (
-                      <span
-                        className={`text-xs font-semibold ${
-                          isBooked ? 'text-rose-400' : isSelected ? 'text-brand-100' : 'text-emerald-400'
-                        }`}
-                      >
-                        {isBooked ? 'Ya ocupado' : 'Disponible'}
-                      </span>
-                    )}
-                  </motion.button>
-                )
-              })}
-            </div>
+            {loadingSlots ? slotsSkeleton : renderSlots(groupedSlots.morning)}
           </div>
         )}
 
-        {/* Afternoon Shifts: 17:00 - 21:00 (Mon-Fri only) */}
-        {!isSunday && !isSaturday && (
-          <div className="space-y-2.5 pt-2">
-            <div className="flex items-center justify-between text-xs font-semibold text-zinc-400 uppercase tracking-wider">
-              <div className="flex items-center gap-2">
-                <Moon className="w-4 h-4 text-brand-400" />
-                <span>Turnos de Tarde (17:00 - 21:00)</span>
-              </div>
-              <span className="text-xs text-zinc-400 font-mono">30 min c/u</span>
+        {!isSunday && !isSaturday && !allTodaySlotsPassed && (
+          <div className="space-y-2.5 pt-1">
+            <div className="flex items-center gap-2 text-sm font-semibold text-zinc-200">
+              <Moon className="w-4 h-4 text-brand-400" aria-hidden />
+              <span>Tarde</span>
+              <span className="font-normal text-zinc-400">· 17:00 a 21:00</span>
             </div>
-
-            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-              {groupedSlots.afternoon.map((timeSlot) => {
-                const isSelected = selectedTime === timeSlot
-                const isPast = isPastTimeTodayArgentina(timeSlot, selectedDate)
-                const isBooked = !isPast && bookedTimes.includes(timeSlot)
-                const isBlocked = isPast || isBooked
-
-                return (
-                  <motion.button
-                    key={timeSlot}
-                    type="button"
-                    disabled={isBlocked}
-                    aria-disabled={isBlocked}
-                    onClick={() => !isBlocked && onSelectTime(timeSlot)}
-                    whileHover={!isBlocked ? { scale: 1.03 } : undefined}
-                    whileTap={!isBlocked ? { scale: 0.97 } : undefined}
-                    className={`py-2.5 px-2 rounded-2xl text-xs md:text-sm font-bold transition-all duration-200 border flex flex-col items-center gap-0.5 ${
-                      isPast
-                        ? 'opacity-40 cursor-not-allowed line-through text-zinc-600 bg-zinc-950/40 border-zinc-900/60 select-none'
-                        : isBooked
-                        ? 'opacity-50 cursor-not-allowed text-zinc-400 bg-zinc-950/60 border-rose-500/20 select-none pointer-events-none'
-                        : isSelected
-                        ? 'bg-brand-600 text-on-brand border-brand-400 shadow-md shadow-brand-600/30 scale-[1.02] cursor-pointer'
-                        : 'bg-white/[0.03] border-white/[0.08] text-zinc-200 hover:border-zinc-600 hover:bg-white/[0.05] cursor-pointer'
-                    }`}
-                  >
-                    <span className={isBooked ? 'line-through' : ''}>{timeSlot} hs</span>
-                    {!isPast && (
-                      <span
-                        className={`text-xs font-semibold ${
-                          isBooked ? 'text-rose-400' : isSelected ? 'text-brand-100' : 'text-emerald-400'
-                        }`}
-                      >
-                        {isBooked ? 'Ya ocupado' : 'Disponible'}
-                      </span>
-                    )}
-                  </motion.button>
-                )
-              })}
-            </div>
+            {loadingSlots ? slotsSkeleton : renderSlots(groupedSlots.afternoon)}
           </div>
         )}
 
-        {/* Saturday Afternoon Notice */}
         {isSaturday && (
-          <div className="p-4 rounded-2xl bg-zinc-900/30 border border-white/[0.08] flex items-center gap-3 text-xs text-zinc-400">
-            <Coffee className="w-4 h-4 text-brand-400 shrink-0" />
-            <span>
-              <strong>Sábados por la tarde cerrado:</strong> Atención exclusiva de 09:00 a 13:00 hs.
-            </span>
+          <div className="p-4 rounded-2xl bg-zinc-900/40 border border-white/[0.1] flex items-center gap-3 text-sm text-zinc-300">
+            <Coffee className="w-5 h-5 text-brand-400 shrink-0" aria-hidden />
+            <span><strong className="text-zinc-50">Los sábados por la tarde no atendemos.</strong> Horario de 09:00 a 13:00 hs.</span>
           </div>
         )}
       </motion.div>
-
-      {/* Feedback de Selección y Auto-Avance */}
-      <div className="pt-2 text-center">
-        {selectedTime ? (
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-300 text-xs font-semibold animate-pulse">
-            <Sparkles className="w-3.5 h-3.5 text-brand-400" />
-            <span>Turno de las {selectedTime} hs seleccionado. Avanzando a confirmación...</span>
-          </div>
-        ) : (
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.06] text-zinc-400 text-xs font-medium">
-            <span>Toca un horario disponible para avanzar automáticamente</span>
-          </div>
-        )}
-      </div>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   CheckCircle2,
   Calendar,
@@ -10,7 +10,6 @@ import {
   MapPin,
   MessageCircle,
   RotateCcw,
-  Sparkles,
   Share2,
   Banknote,
   CreditCard,
@@ -43,6 +42,7 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
   onReset,
   currency = 'ARS',
 }) => {
+  const reduceMotion = useReducedMotion()
   const formattedDate = React.useMemo(() => {
     if (!date) return ''
     const parts = date.split('-')
@@ -87,7 +87,8 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
     ...(paymentLink ? [`💳 Link de Pago Mercado Pago: ${paymentLink}`] : []),
   ].join('\n')
 
-  const whatsappUrl = `https://wa.me/5492604654255?text=${encodeURIComponent(whatsappMessage)}`
+  const whatsappNumber = (tenant.whatsappNumber || '5492604654255').replace(/\D/g, '')
+  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
 
   const handleShare = () => {
     if (navigator.share) {
@@ -98,172 +99,140 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
     }
   }
 
+  const phoneText = client.phone ? (client.phone.startsWith('+') ? client.phone : `+54 9 ${client.phone}`) : ''
+
   return (
-    <div className="max-w-xl mx-auto space-y-6 animate-fadeIn py-4">
-      {/* Success Badge Banner */}
+    <div className="max-w-xl mx-auto space-y-6 py-2">
       <div className="text-center space-y-2">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 mb-2 shadow-lg shadow-emerald-500/10">
-          <CheckCircle2 className="w-10 h-10" />
-        </div>
-        <h2 className="text-2xl md:text-3xl font-extrabold text-zinc-100">
-          ¡Tu Reserva fue Registrada con Éxito!
-        </h2>
-        <p className="text-sm text-zinc-400">
-          Hemos agendado tu turno. Guarda este comprobante para tu cita.
-        </p>
+        <motion.div
+          initial={reduceMotion ? false : { scale: 0.6, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+          className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-ok/15 border border-ok/40 text-ok mb-1"
+        >
+          <CheckCircle2 className="w-9 h-9" aria-hidden />
+        </motion.div>
+        <h2 className="font-display text-3xl font-semibold text-zinc-50 text-balance">¡Listo, tu turno está reservado!</h2>
+        <p className="text-base text-zinc-300">Guardá este comprobante. Si necesitás cancelar, avisanos con 2 horas de anticipación.</p>
       </div>
 
-      {/* Tech Minimalist Ticket Voucher */}
-      <div className="relative rounded-3xl bg-zinc-900/40 border border-white/[0.08] p-6 md:p-8 backdrop-blur-2xl shadow-[0_0_35px_color-mix(in_oklab,var(--brand)_10%,transparent)] overflow-hidden">
-        {/* Glow corner */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-brand-600/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="relative rounded-3xl bg-zinc-900/60 border border-white/[0.12] overflow-hidden">
+        <div aria-hidden className="absolute -top-16 -right-16 w-48 h-48 bg-brand-600/15 rounded-full blur-3xl pointer-events-none" />
 
-        {/* Ticket Header */}
-        <div className="flex items-center justify-between border-b border-white/[0.06] pb-5">
-          <div>
-            <div className="flex items-center gap-1.5 text-brand-400 text-xs font-semibold uppercase tracking-wider mb-1">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Pase Oficial de Turno</span>
-            </div>
-            <h3 className="text-lg md:text-xl font-bold text-white">{tenant.name}</h3>
+        <div className="relative flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-dashed border-white/20">
+          <div className="min-w-0">
+            <p className="text-sm text-brand-300">Comprobante de turno</p>
+            <h3 className="font-display text-xl font-semibold text-zinc-50 text-balance">{tenant.name}</h3>
           </div>
-
-          <div className="text-right">
-            <span className="text-xs text-zinc-400 block uppercase font-mono">Código</span>
-            <span className="text-sm md:text-base font-mono font-extrabold text-brand-400">
-              #{bookingCode}
-            </span>
+          <div className="text-right shrink-0">
+            <p className="text-sm text-zinc-300">Código</p>
+            <p className="font-mono text-base font-bold text-brand-300">#{bookingCode}</p>
           </div>
         </div>
 
-        {/* Ticket Body / Cutout Simulation */}
-        <div className="py-6 space-y-4">
-          <div>
-            <span className="text-xs text-zinc-400 block uppercase">Servicio</span>
-            <p className="text-sm md:text-base font-bold text-zinc-100 flex items-center gap-1.5 mt-0.5">
-              <Scissors className="w-4 h-4 text-brand-400 shrink-0" />
-              <span className="truncate">{service.name}</span>
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 pt-2">
+        <dl className="relative p-5 sm:p-6 space-y-4">
+          <div className="flex items-start gap-3">
+            <Scissors className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
             <div>
-              <span className="text-xs text-zinc-400 block uppercase">Fecha</span>
-              <p className="text-sm font-semibold text-zinc-200 capitalize flex items-center gap-1.5 mt-0.5">
-                <Calendar className="w-4 h-4 text-brand-400 shrink-0" />
-                <span>{formattedDate}</span>
-              </p>
-            </div>
-
-            <div>
-              <span className="text-xs text-zinc-400 block uppercase">Hora</span>
-              <p className="text-sm font-semibold text-brand-400 flex items-center gap-1.5 mt-0.5">
-                <Clock className="w-4 h-4 text-brand-400 shrink-0" />
-                <span>{time} hs ({service.duration} min)</span>
-              </p>
+              <dt className="text-sm text-zinc-300">Servicio</dt>
+              <dd className="text-base font-semibold text-zinc-50">{service.name}</dd>
             </div>
           </div>
-
-          <div className="pt-2 border-t border-white/[0.06]">
-            <span className="text-xs text-zinc-400 block uppercase">Cliente</span>
-            <p className="text-sm font-bold text-zinc-200">{client.name}</p>
-            <p className="text-xs text-zinc-400">
-              {client.phone ? (client.phone.startsWith('+') ? client.phone : `+54 9 ${client.phone}`) : ''} {client.email ? `• ${client.email}` : ''}
-            </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex items-start gap-3">
+              <Calendar className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
+              <div>
+                <dt className="text-sm text-zinc-300">Día</dt>
+                <dd className="text-base font-semibold text-zinc-50 capitalize">{formattedDate}</dd>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <Clock className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
+              <div>
+                <dt className="text-sm text-zinc-300">Hora</dt>
+                <dd className="text-base font-semibold text-brand-300">{time} hs · {service.duration} min</dd>
+              </div>
+            </div>
           </div>
-
+          <div className="pt-3 border-t border-white/[0.08]">
+            <dt className="text-sm text-zinc-300">A nombre de</dt>
+            <dd className="text-base font-semibold text-zinc-50">{client.name}</dd>
+            {(phoneText || client.email) && (
+              <dd className="text-sm text-zinc-300">{[phoneText, client.email].filter(Boolean).join(' · ')}</dd>
+            )}
+          </div>
           {tenant.address && (
-            <div className="pt-2">
-              <span className="text-xs text-zinc-400 block uppercase">Dirección</span>
-              <p className="text-xs text-zinc-300 flex items-center gap-1.5 mt-0.5">
-                <MapPin className="w-3.5 h-3.5 text-brand-400 shrink-0" />
-                <span>{tenant.address}</span>
-              </p>
+            <div className="flex items-start gap-3">
+              <MapPin className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
+              <div>
+                <dt className="text-sm text-zinc-300">Dirección</dt>
+                <dd className="text-base text-zinc-100">{tenant.address}</dd>
+              </div>
             </div>
           )}
-
           {paymentMethod && (
-            <div className="pt-2">
-              <span className="text-xs text-zinc-400 block uppercase">Medio de Pago</span>
-              <p className="text-xs text-zinc-300 flex items-center gap-1.5 mt-0.5">
-                {paymentMethod === 'Mercado Pago' ? (
-                  <CreditCard className="w-3.5 h-3.5 text-brand-400 shrink-0" />
-                ) : (
-                  <Banknote className="w-3.5 h-3.5 text-brand-400 shrink-0" />
-                )}
-                <span>{paymentMethod}</span>
-              </p>
+            <div className="flex items-start gap-3">
+              {paymentMethod === 'Mercado Pago' ? (
+                <CreditCard className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
+              ) : (
+                <Banknote className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
+              )}
+              <div>
+                <dt className="text-sm text-zinc-300">Medio de pago</dt>
+                <dd className="text-base text-zinc-100">{paymentMethod}</dd>
+              </div>
             </div>
           )}
-        </div>
+        </dl>
 
-        {/* Perforated separator */}
-        <div className="relative my-2">
-          <div className="border-b border-dashed border-zinc-700/60 w-full" />
-          <div className="absolute -left-10 -top-3 w-6 h-6 rounded-full bg-zinc-950 border-r border-white/10" />
-          <div className="absolute -right-10 -top-3 w-6 h-6 rounded-full bg-zinc-950 border-l border-white/10" />
-        </div>
-
-        {/* Ticket Footer / Total */}
-        <div className="pt-4 flex items-center justify-between">
-          <div>
-            <span className="text-xs text-zinc-400 block uppercase">Total a abonar</span>
-            <span className="text-2xl font-black text-brand-400 tracking-tight">
-              {formatPrice(total)}
-            </span>
+        <div className="relative p-5 sm:p-6 border-t border-dashed border-white/20 bg-white/[0.03]">
+          <div className="flex items-end justify-between gap-3 mb-4">
+            <p className="text-sm text-zinc-300">Total a abonar</p>
+            <p className="text-3xl font-bold tracking-tight text-brand-300">{formatPrice(total)}</p>
           </div>
-
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row gap-2.5">
             {paymentLink && (
-              <motion.a
+              <a
                 href={paymentLink}
                 target="_blank"
                 rel="noreferrer"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-on-brand text-xs font-bold transition-all shadow-md shadow-brand-600/30"
+                className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-on-brand text-base font-semibold transition-colors"
               >
-                <CreditCard className="w-4 h-4" />
-                <span>Pagar Online</span>
-              </motion.a>
+                <CreditCard className="w-5 h-5" aria-hidden />
+                Pagar online
+              </a>
             )}
-            <motion.button
-              type="button"
-              onClick={handleShare}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="p-2.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-white/[0.08] transition-all cursor-pointer"
-              title="Compartir Comprobante"
-            >
-              <Share2 className="w-4 h-4" />
-            </motion.button>
-            <motion.a
+            <a
               href={whatsappUrl}
               target="_blank"
               rel="noreferrer"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-md shadow-emerald-600/20"
+              className="flex-1 inline-flex items-center justify-center gap-2 min-h-12 px-4 rounded-xl bg-ok hover:brightness-110 text-zinc-950 text-base font-semibold transition"
             >
-              <MessageCircle className="w-4 h-4 fill-white stroke-none" />
-              <span>WhatsApp</span>
-            </motion.a>
+              <MessageCircle className="w-5 h-5" aria-hidden />
+              Enviar por WhatsApp
+            </a>
+            <button
+              type="button"
+              onClick={handleShare}
+              aria-label="Compartir comprobante"
+              className="inline-flex items-center justify-center gap-2 min-h-12 min-w-12 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-100 border border-white/[0.12] transition-colors cursor-pointer"
+            >
+              <Share2 className="w-5 h-5" aria-hidden />
+              <span className="sm:hidden">Compartir</span>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Reset / Make another booking */}
-      <div className="text-center pt-2">
-        <motion.button
+      <div className="text-center">
+        <button
           type="button"
           onClick={onReset}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900/60 border border-white/[0.08] hover:border-brand-500/50 text-zinc-300 hover:text-zinc-100 text-xs font-semibold transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 min-h-12 px-5 rounded-xl bg-transparent border border-white/[0.14] hover:border-brand-400 text-zinc-100 text-base font-medium transition-colors cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-brand-400" />
-          <span>Realizar otra reserva</span>
-        </motion.button>
+          <RotateCcw className="w-4 h-4 text-brand-400" aria-hidden />
+          Reservar otro turno
+        </button>
       </div>
     </div>
   )

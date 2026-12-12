@@ -33,17 +33,17 @@ export const PaymentBrickPanel: React.FC<PaymentBrickPanelProps> = ({
   }, [publicKey])
 
   return (
-    <div className="rounded-3xl bg-zinc-900/30 border border-white/[0.08] p-5 sm:p-6 backdrop-blur-xl space-y-4">
+    <div className="rounded-3xl bg-zinc-900/50 border border-white/[0.12] p-5 sm:p-6 space-y-4">
       <div>
-        <h2 className="text-lg font-bold text-white">Pagá tu turno online</h2>
-        <p className="text-xs text-zinc-400 mt-1">
-          Tu horario ya está reservado. Completá el pago para finalizar.
+        <h2 className="font-display text-2xl font-semibold text-zinc-50">Pagá tu turno online</h2>
+        <p className="text-base text-zinc-300 mt-1">
+          Tu horario ya está reservado. Completá el pago para terminar.
         </p>
       </div>
 
       {!ready && (
-        <div className="flex items-center gap-2 text-sm text-zinc-400">
-          <Loader2 className="w-4 h-4 animate-spin" /> Cargando medios de pago...
+        <div className="flex items-center gap-2 text-base text-zinc-300">
+          <Loader2 className="w-4 h-4 animate-spin" aria-hidden /> Cargando medios de pago…
         </div>
       )}
 
@@ -96,13 +96,13 @@ export const PaymentBrickPanel: React.FC<PaymentBrickPanelProps> = ({
       </div>
 
       {error && (
-        <div role="alert" className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+        <div role="alert" className="p-3.5 rounded-xl bg-danger/10 border border-danger/40 text-sm text-zinc-100">
           {error}
         </div>
       )}
 
-      <div className="flex items-center gap-2 text-xs text-zinc-400">
-        <Shield className="w-4 h-4 text-brand-400 shrink-0" />
+      <div className="flex items-center gap-2 text-sm text-zinc-300">
+        <Shield className="w-4 h-4 text-brand-400 shrink-0" aria-hidden />
         <span>Pago seguro procesado por Mercado Pago.</span>
       </div>
     </div>

@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useCallback, useMemo, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   Calendar,
   Clock,
@@ -10,7 +10,6 @@ import {
   MapPin,
   MessageCircle,
   CheckCircle2,
-  ArrowLeft,
   Mail,
   FileText,
   Shield,
@@ -59,7 +58,6 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
   client,
   onChangeClient,
   onConfirmBooking,
-  onBack,
   currency = 'ARS',
   paymentMethod,
   onSelectPaymentMethod,
@@ -71,6 +69,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
 }) => {
   const [errors, setErrors] = useState<{ name?: string; phone?: string; paymentMethod?: string }>({})
   const [submitError, setSubmitError] = useState<string>('')
+  const reduceMotion = useReducedMotion()
 
   const handleGoogleUser = useCallback(
     (profile: GoogleUserProfile | null) => {
@@ -108,7 +107,8 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
     }).format(d)
   }, [date])
 
-  const TARGET_WHATSAPP_NUMBER = '5492604654255'
+  // Número de WhatsApp del negocio (con el de siempre como respaldo si no está cargado)
+  const TARGET_WHATSAPP_NUMBER = (tenant.whatsappNumber || '5492604654255').replace(/\D/g, '')
 
   // Format date to strictly DD/MM/YYYY
   const formatDDMMYYYY = useCallback((dateStr: string): string => {
@@ -134,16 +134,16 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
   const validate = useCallback(() => {
     const errs: { name?: string; phone?: string; paymentMethod?: string } = {}
     if (!client.name.trim()) {
-      errs.name = 'Por favor ingresa tu nombre y apellido'
+      errs.name = 'Escribí tu nombre y apellido.'
     }
     const cleanDigits = client.phone.replace(/\D/g, '')
     if (!cleanDigits) {
-      errs.phone = 'Por favor ingresa tu número de WhatsApp'
+      errs.phone = 'Escribí tu número de WhatsApp para avisarte del turno.'
     } else if (cleanDigits.length < 6) {
-      errs.phone = 'Ingresa un número de teléfono válido (ej: 260 465 4255)'
+      errs.phone = 'Revisá el número: tiene que incluir el código de área (ej: 260 465 4255).'
     }
     if (!paymentMethod.trim()) {
-      errs.paymentMethod = 'Por favor selecciona un método de pago'
+      errs.paymentMethod = 'Elegí cómo vas a pagar.'
     }
     setErrors(errs)
     return Object.keys(errs).length === 0
@@ -172,7 +172,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
     ].join('\n')
 
     return `https://wa.me/${TARGET_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
-  }, [date, formatDDMMYYYY, formatPrice, total, service.name, client.name, time, paymentMethod])
+  }, [date, formatDDMMYYYY, formatPrice, total, service.name, client.name, time, paymentMethod, TARGET_WHATSAPP_NUMBER])
 
   // Intercept confirm event: save to DB first to get unique ID, then open WhatsApp
   const handleConfirm = useCallback(async (e?: React.FormEvent) => {
@@ -211,389 +211,245 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
     }
   }, [registerConfirmAction, handleConfirm])
 
+  const inputBase =
+    'w-full min-h-12 px-4 rounded-xl bg-zinc-950/60 border text-base text-zinc-50 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-400/40 transition-colors'
+
+  const payOptions = [
+    { id: PAYMENT_METHOD_CASH, label: 'Pago en el local', hint: 'Efectivo o transferencia al terminar', icon: Banknote, show: true },
+    { id: PAYMENT_METHOD_MP, label: 'Mercado Pago', hint: 'Tarjeta, débito o dinero en cuenta', icon: CreditCard, show: MERCADOPAGO_ENABLED },
+  ].filter((o) => o.show)
+
   return (
-    <div className="space-y-6 animate-fadeIn">
-      {/* Title & Back Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
-        <div>
-          <h2 className="text-xl md:text-2xl font-bold text-white flex items-center gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-brand-400" />
-            <span>Confirmación de Turno</span>
-          </h2>
-          <p className="text-sm text-zinc-400 mt-1">
-            Revisa el resumen y completa tus datos de contacto para asegurar tu lugar
-          </p>
-        </div>
-
-        {onBack && (
-          <motion.button
-            type="button"
-            onClick={onBack}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-zinc-900/60 border border-white/[0.08] text-zinc-300 hover:text-white hover:border-zinc-700 text-sm font-semibold transition-all cursor-pointer self-start sm:self-auto"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Modificar Fecha/Hora</span>
-          </motion.button>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Booking Summary Card */}
-        <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-3xl bg-zinc-900/30 border border-white/[0.08] p-6 backdrop-blur-xl shadow-xl">
-            <div className="flex items-center justify-between border-b border-white/[0.06] pb-4 mb-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                Resumen de tu Turno
-              </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-brand-500/10 text-brand-300 border border-brand-500/20">
-                Por Confirmar
-              </span>
-            </div>
-
-            {/* Service & Price */}
-            <div className="space-y-4">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Resumen de la reserva: siempre visible (arriba en celular, al costado en escritorio) */}
+      <aside className="lg:col-span-5 space-y-3 lg:sticky lg:top-20 lg:self-start" aria-label="Resumen de tu turno">
+        <div className="rounded-2xl bg-zinc-900/50 border border-brand-500/30 p-4 sm:p-5">
+          <p className="text-sm font-semibold text-brand-300 mb-3">Tu turno</p>
+          <dl className="space-y-3.5">
+            <div className="flex items-start gap-3">
+              <Scissors className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
               <div>
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center shrink-0">
-                    <Scissors className="w-5 h-5 text-brand-400" />
-                  </div>
-                  <div>
-                    <span className="text-xs text-zinc-400 block uppercase font-medium">Servicio</span>
-                    <h3 className="text-base font-bold text-white">{service.name}</h3>
-                    <div className="flex items-center gap-1.5 text-xs text-zinc-400 mt-0.5">
-                      <Clock className="w-3.5 h-3.5 text-zinc-400" />
-                      <span>{service.duration} minutos de atención</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-
-              {/* Date & Time */}
-              <div className="flex items-start gap-3 pt-3 border-t border-white/[0.06]">
-                <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center shrink-0">
-                  <Calendar className="w-5 h-5 text-brand-400" />
-                </div>
-                <div>
-                  <span className="text-xs text-zinc-400 block uppercase font-medium">Día y Horario</span>
-                  <p className="text-sm font-bold text-white capitalize">{formattedDate}</p>
-                  <p className="text-xs font-semibold text-brand-400 mt-0.5">{time} hs</p>
-                </div>
-              </div>
-
-              {/* Location */}
-              {tenant.address && (
-                <div className="flex items-start gap-3 pt-3 border-t border-white/[0.06]">
-                  <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center shrink-0">
-                    <MapPin className="w-5 h-5 text-brand-400" />
-                  </div>
-                  <div>
-                    <span className="text-xs text-zinc-400 block uppercase font-medium">Ubicación</span>
-                    <p className="text-xs text-zinc-300 font-medium">{tenant.address}</p>
-                  </div>
-                </div>
-              )}
-
-              {/* Total Price Banner */}
-              <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between">
-                <div>
-                  <span className="text-xs text-zinc-400 block">Total a pagar:</span>
-                  <span className="text-xs text-emerald-400 font-medium">
-                    {paymentMethod === PAYMENT_METHOD_MP ? 'Pago online con tarjeta o Mercado Pago' : 'En el local al finalizar'}
-                  </span>
-                </div>
-                <div className="text-right">
-                  <span className="text-2xl font-black text-white tracking-tight">
-                    {formatPrice(total)}
-                  </span>
-                </div>
+                <dt className="sr-only">Servicio</dt>
+                <dd className="text-base font-semibold text-zinc-50">{service.name}</dd>
+                <dd className="text-sm text-zinc-300 inline-flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" aria-hidden />{service.duration} minutos</dd>
               </div>
             </div>
-          </div>
-
-          <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-zinc-900/30 border border-white/[0.06] text-xs text-zinc-400">
-            <Shield className="w-4 h-4 text-brand-400 shrink-0" />
-            <span>Cancelación gratuita avisando con 2 horas de anticipación.</span>
+            <div className="flex items-start gap-3">
+              <Calendar className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
+              <div>
+                <dt className="sr-only">Día y hora</dt>
+                <dd className="text-base font-semibold text-zinc-50 capitalize">{formattedDate}</dd>
+                <dd className="text-sm font-semibold text-brand-300">{time} hs</dd>
+              </div>
+            </div>
+            {tenant.address && (
+              <div className="flex items-start gap-3">
+                <MapPin className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
+                <div>
+                  <dt className="sr-only">Dirección</dt>
+                  <dd className="text-sm text-zinc-200">{tenant.address}</dd>
+                </div>
+              </div>
+            )}
+          </dl>
+          <div className="mt-4 pt-4 border-t border-white/[0.1] flex items-end justify-between gap-3">
+            <div>
+              <p className="text-sm text-zinc-300">Total</p>
+              <p className="text-sm text-ok">
+                {paymentMethod === PAYMENT_METHOD_MP ? 'Pagás online' : 'Pagás en el local'}
+              </p>
+            </div>
+            <p className="text-3xl font-bold tracking-tight text-zinc-50">{formatPrice(total)}</p>
           </div>
         </div>
+        <p className="flex items-start gap-2 px-1 text-sm text-zinc-300">
+          <Shield className="w-4 h-4 text-brand-400 mt-0.5 shrink-0" aria-hidden />
+          Cancelación gratuita avisando con 2 horas de anticipación.
+        </p>
+      </aside>
 
-        {/* Right Column: Customer Details Form & Action Buttons */}
-        <div className="lg:col-span-7 space-y-6">
-          <div className="rounded-3xl bg-zinc-900/30 border border-white/[0.08] p-6 md:p-7 backdrop-blur-xl">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <User className="w-5 h-5 text-brand-400" />
-                <span>Tus Datos de Contacto</span>
-              </h3>
-              {hasAutofilledData && (
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.15)]">
-                  ⚡ Memoria inteligente
-                </span>
-              )}
+      {/* Datos y pago */}
+      <div className="lg:col-span-7">
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <h3 className="text-lg font-semibold text-zinc-50">Tus datos</h3>
+          {hasAutofilledData && (
+            <span className="text-sm text-ok">Completamos tus datos de la última vez</span>
+          )}
+        </div>
+        <p className="text-sm text-zinc-300 mb-4">Te confirmamos el turno por WhatsApp.</p>
+
+        <div className="mb-5">
+          <GoogleSignInButton variant="form" onUserAuthenticated={handleGoogleUser} />
+        </div>
+
+        <form id="booking-confirmation-form" onSubmit={handleConfirm} noValidate className="space-y-5">
+          <div>
+            <label htmlFor="cliente-nombre" className="block text-sm font-medium text-zinc-100 mb-1.5">
+              Nombre y apellido
+            </label>
+            <div className="relative">
+              <input
+                id="cliente-nombre"
+                type="text"
+                autoComplete="name"
+                value={client.name}
+                onChange={(e) => onChangeClient('name', e.target.value)}
+                placeholder="Ej. Lucas González"
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'err-nombre' : undefined}
+                className={`${inputBase} pl-11 ${errors.name ? 'border-danger' : 'border-white/[0.14] focus:border-brand-400'}`}
+              />
+              <User className="w-5 h-5 text-zinc-400 absolute left-3.5 top-3.5" aria-hidden />
             </div>
-            <p className="text-xs text-zinc-400 mb-5">
-              Te enviaremos la confirmación del turno por WhatsApp
+            {errors.name && <p id="err-nombre" role="alert" className="text-sm text-danger mt-1.5">{errors.name}</p>}
+          </div>
+
+          <div>
+            <label htmlFor="cliente-telefono" className="block text-sm font-medium text-zinc-100 mb-1.5">
+              WhatsApp
+            </label>
+            <div className={`flex items-stretch rounded-xl bg-zinc-950/60 border overflow-hidden focus-within:ring-2 focus-within:ring-brand-400/40 transition-colors ${errors.phone ? 'border-danger' : 'border-white/[0.14] focus-within:border-brand-400'}`}>
+              <span className="flex items-center px-4 bg-white/[0.05] border-r border-white/[0.14] text-zinc-200 text-base font-medium select-none shrink-0">
+                +54 9
+              </span>
+              <input
+                id="cliente-telefono"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel-national"
+                value={client.phone}
+                onChange={(e) => onChangeClient('phone', e.target.value)}
+                placeholder="260 465 4255"
+                aria-invalid={!!errors.phone}
+                aria-describedby={errors.phone ? 'err-telefono' : 'ayuda-telefono'}
+                className="w-full min-h-12 px-4 bg-transparent text-base text-zinc-50 placeholder:text-zinc-500 focus:outline-none border-0"
+              />
+            </div>
+            {errors.phone ? (
+              <p id="err-telefono" role="alert" className="text-sm text-danger mt-1.5">{errors.phone}</p>
+            ) : (
+              <p id="ayuda-telefono" className="text-sm text-zinc-400 mt-1.5">Código de área y número, sin 0 ni 15.</p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="cliente-email" className="block text-sm font-medium text-zinc-100 mb-1.5">
+              Email <span className="font-normal text-zinc-400">(opcional)</span>
+            </label>
+            <div className="relative">
+              <input
+                id="cliente-email"
+                type="email"
+                autoComplete="email"
+                value={client.email}
+                onChange={(e) => onChangeClient('email', e.target.value)}
+                placeholder="ejemplo@correo.com"
+                className={`${inputBase} pl-11 border-white/[0.14] focus:border-brand-400`}
+              />
+              <Mail className="w-5 h-5 text-zinc-400 absolute left-3.5 top-3.5" aria-hidden />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="cliente-notas" className="block text-sm font-medium text-zinc-100 mb-1.5">
+              Algo que quieras avisarnos <span className="font-normal text-zinc-400">(opcional)</span>
+            </label>
+            <div className="relative">
+              <textarea
+                id="cliente-notas"
+                rows={2}
+                value={client.notes}
+                onChange={(e) => onChangeClient('notes', e.target.value)}
+                placeholder="Ej. Prefiero degradé bajo"
+                className={`${inputBase} py-3 pl-11 border-white/[0.14] focus:border-brand-400 resize-none`}
+              />
+              <FileText className="w-5 h-5 text-zinc-400 absolute left-3.5 top-3.5" aria-hidden />
+            </div>
+          </div>
+
+          <fieldset>
+            <legend className="text-sm font-medium text-zinc-100 mb-2">¿Cómo querés pagar?</legend>
+            <div role="radiogroup" className={`grid grid-cols-1 ${payOptions.length > 1 ? 'sm:grid-cols-2' : ''} gap-3`}>
+              {payOptions.map((o) => {
+                const active = paymentMethod === o.id
+                const Icon = o.icon
+                return (
+                  <button
+                    key={o.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => {
+                      onSelectPaymentMethod(o.id)
+                      setErrors((prev) => ({ ...prev, paymentMethod: undefined }))
+                    }}
+                    className={`flex items-center gap-3 p-3.5 min-h-16 rounded-xl border text-left transition-colors cursor-pointer ${
+                      active ? 'bg-brand-600/10 border-brand-500 ring-1 ring-brand-500/60' : 'bg-white/[0.03] border-white/[0.14] hover:border-white/30'
+                    }`}
+                  >
+                    <span className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${active ? 'bg-brand-600/20 text-brand-400' : 'bg-white/[0.05] text-zinc-300'}`}>
+                      <Icon className="w-5 h-5" aria-hidden />
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-base font-semibold text-zinc-50 leading-tight">{o.label}</span>
+                      <span className="block text-sm text-zinc-300 leading-snug mt-0.5">{o.hint}</span>
+                    </span>
+                    <span aria-hidden className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${active ? 'border-brand-400 bg-brand-600' : 'border-zinc-600'}`}>
+                      {active && <span className="w-2 h-2 rounded-full bg-on-brand" />}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            {errors.paymentMethod && <p role="alert" className="text-sm text-danger mt-1.5">{errors.paymentMethod}</p>}
+          </fieldset>
+
+          {submitError && (
+            <div role="alert" className="p-3.5 rounded-xl bg-danger/10 border border-danger/40 text-sm text-zinc-100">
+              {submitError}
+            </div>
+          )}
+
+          <div className="space-y-2.5">
+            <motion.button
+              type="submit"
+              disabled={confirmStatus === 'processing' || confirmStatus === 'success'}
+              whileTap={confirmStatus === 'idle' && !reduceMotion ? { scale: 0.98 } : undefined}
+              className={`w-full min-h-14 px-6 rounded-xl font-semibold text-base flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:cursor-default ${
+                confirmStatus === 'success'
+                  ? 'bg-ok text-zinc-950'
+                  : 'bg-brand-600 hover:bg-brand-500 text-on-brand'
+              } ${confirmStatus === 'processing' ? 'opacity-80' : ''}`}
+            >
+              {confirmStatus === 'processing' ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" aria-hidden />
+                  <span>{paymentMethod === PAYMENT_METHOD_MP ? 'Preparando tu pago…' : 'Reservando…'}</span>
+                </>
+              ) : confirmStatus === 'success' ? (
+                <>
+                  <CheckCircle2 className="w-5 h-5" aria-hidden />
+                  <span>¡Reserva lista!</span>
+                </>
+              ) : paymentMethod === PAYMENT_METHOD_MP ? (
+                <>
+                  <CreditCard className="w-5 h-5" aria-hidden />
+                  <span>Confirmar y pagar online</span>
+                </>
+              ) : (
+                <>
+                  <MessageCircle className="w-5 h-5" aria-hidden />
+                  <span>Confirmar reserva</span>
+                </>
+              )}
+            </motion.button>
+            <p className="text-center text-sm text-zinc-300">
+              {paymentMethod === PAYMENT_METHOD_MP
+                ? 'Después te llevamos al pago seguro de Mercado Pago.'
+                : 'Al confirmar se abre WhatsApp con el resumen de tu turno.'}
             </p>
-
-            <div className="mb-5">
-              <GoogleSignInButton variant="form" onUserAuthenticated={handleGoogleUser} />
-            </div>
-
-            <form id="booking-confirmation-form" onSubmit={handleConfirm} className="space-y-4">
-              {/* Name */}
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                  Nombre y Apellido <span className="text-brand-400">*</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type="text"
-                    required
-                    value={client.name}
-                    onChange={(e) => onChangeClient('name', e.target.value)}
-                    placeholder="Ej. Lucas González"
-                    className={`w-full px-4 py-3 pl-11 rounded-2xl bg-zinc-950/60 border text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition-all ${
-                      errors.name ? 'border-rose-500' : 'border-white/[0.08] focus:border-brand-500'
-                    }`}
-                  />
-                  <User className="w-4 h-4 text-zinc-400 absolute left-4 top-3.5" />
-                </div>
-                {errors.name && (
-                  <p className="text-xs text-rose-400 mt-1">{errors.name}</p>
-                )}
-              </div>
-
-              {/* Phone / WhatsApp */}
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                  Teléfono / WhatsApp <span className="text-brand-400">*</span>
-                </label>
-                <div
-                  className={`flex items-stretch rounded-2xl bg-zinc-950/60 border transition-all overflow-hidden focus-within:ring-2 focus-within:ring-brand-500/30 ${
-                    errors.phone
-                      ? 'border-rose-500'
-                      : 'border-white/[0.08] focus-within:border-brand-500'
-                  }`}
-                >
-                  {/* Prefijo fijo no editable */}
-                  <div className="flex items-center px-4 bg-white/[0.04] border-r border-white/[0.08] text-zinc-300 text-sm font-semibold select-none shrink-0">
-                    <span>+54 9</span>
-                  </div>
-
-                  {/* Input local limpio sin bordes propios */}
-                  <input
-                    type="tel"
-                    required
-                    value={client.phone}
-                    onChange={(e) => onChangeClient('phone', e.target.value)}
-                    placeholder="Ej: 260 465 4255"
-                    className="w-full px-4 py-3 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none border-0"
-                  />
-                </div>
-                {errors.phone ? (
-                  <p className="text-xs text-rose-400 mt-1">{errors.phone}</p>
-                ) : (
-                  <p className="text-xs text-zinc-400 mt-1">
-                    Ingresa tu código de área y número (el prefijo +54 9 ya está incluido)
-                  </p>
-                )}
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                  Correo Electrónico <span className="text-zinc-400">(Opcional)</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type="email"
-                    value={client.email}
-                    onChange={(e) => onChangeClient('email', e.target.value)}
-                    placeholder="ejemplo@correo.com"
-                    className="w-full px-4 py-3 pl-11 rounded-2xl bg-zinc-950/60 border border-white/[0.08] focus:border-brand-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition-all"
-                  />
-                  <Mail className="w-4 h-4 text-zinc-400 absolute left-4 top-3.5" />
-                </div>
-              </div>
-
-              {/* Notes */}
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                  Comentarios o Pedidos Especiales <span className="text-zinc-400">(Opcional)</span>
-                </label>
-                <div className="relative">
-                  <textarea
-                    rows={2}
-                    value={client.notes}
-                    onChange={(e) => onChangeClient('notes', e.target.value)}
-                    placeholder="Ej. Prefiero degradé bajo y toalla tibia..."
-                    className="w-full px-4 py-3 pl-11 rounded-2xl bg-zinc-950/60 border border-white/[0.08] focus:border-brand-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition-all resize-none"
-                  />
-                  <FileText className="w-4 h-4 text-zinc-400 absolute left-4 top-3.5" />
-                </div>
-              </div>
-
-              {/* Payment Method Selector */}
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
-                  Método de Pago <span className="text-brand-400">*</span>
-                </label>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {/* Option 1: Efectivo o transferencia en local */}
-                  <motion.button
-                    type="button"
-                    onClick={() => {
-                      onSelectPaymentMethod(PAYMENT_METHOD_CASH)
-                      setErrors((prev) => ({ ...prev, paymentMethod: undefined }))
-                    }}
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.97 }}
-                    className={`flex items-start gap-3 p-4 min-h-[64px] rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
-                      paymentMethod === PAYMENT_METHOD_CASH
-                        ? 'bg-brand-500/10 border-brand-500 ring-1 ring-brand-500/50 shadow-[0_0_20px_color-mix(in_oklab,var(--brand)_15%,transparent)]'
-                        : 'bg-zinc-900/30 border-white/5 hover:border-white/10 hover:bg-zinc-900/50'
-                    }`}
-                  >
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                        paymentMethod === PAYMENT_METHOD_CASH
-                          ? 'bg-brand-500/20 text-brand-400'
-                          : 'bg-white/[0.04] text-zinc-400'
-                      }`}
-                    >
-                      <Banknote className="w-5 h-5 shrink-0" />
-                    </div>
-                    <div className="flex-1 min-w-0 pr-0.5">
-                      <div className="flex items-start justify-between gap-1.5">
-                        <span className="text-sm font-bold text-white whitespace-normal break-words leading-tight">
-                          Efectivo o transferencia en local
-                        </span>
-                        <div
-                          className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                            paymentMethod === PAYMENT_METHOD_CASH
-                              ? 'border-brand-500 bg-brand-500'
-                              : 'border-zinc-700 bg-zinc-900'
-                          }`}
-                        >
-                          {paymentMethod === PAYMENT_METHOD_CASH && (
-                            <div className="w-1.5 h-1.5 rounded-full bg-on-brand" />
-                          )}
-                        </div>
-                      </div>
-                      <p className="text-xs text-zinc-400 whitespace-normal break-words leading-tight mt-1">
-                        Abonás al finalizar el servicio
-                      </p>
-                    </div>
-                  </motion.button>
-
-                  {/* Option 2: Mercado Pago */}
-                  {MERCADOPAGO_ENABLED && (
-                  <motion.button
-                    type="button"
-                    onClick={() => {
-                      onSelectPaymentMethod(PAYMENT_METHOD_MP)
-                      setErrors((prev) => ({ ...prev, paymentMethod: undefined }))
-                    }}
-                    whileHover={{ scale: 1.01 }}
-                    whileTap={{ scale: 0.97 }}
-                    className={`flex items-start gap-3 p-4 min-h-[64px] rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
-                      paymentMethod === PAYMENT_METHOD_MP
-                        ? 'bg-brand-500/10 border-brand-500 ring-1 ring-brand-500/50 shadow-[0_0_20px_color-mix(in_oklab,var(--brand)_15%,transparent)]'
-                        : 'bg-zinc-900/30 border-white/5 hover:border-white/10 hover:bg-zinc-900/50'
-                    }`}
-                  >
-                    <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                        paymentMethod === PAYMENT_METHOD_MP
-                          ? 'bg-brand-500/20 text-brand-400'
-                          : 'bg-white/[0.04] text-zinc-400'
-                      }`}
-                    >
-                      <CreditCard className="w-5 h-5 shrink-0" />
-                    </div>
-                    <div className="flex-1 min-w-0 pr-0.5">
-                      <div className="flex items-start justify-between gap-1.5">
-                        <span className="text-sm font-bold text-white whitespace-normal break-words leading-tight">
-                          Mercado Pago
-                        </span>
-                        <div
-                          className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
-                            paymentMethod === PAYMENT_METHOD_MP
-                              ? 'border-brand-500 bg-brand-500'
-                              : 'border-zinc-700 bg-zinc-900'
-                          }`}
-                        >
-                          {paymentMethod === PAYMENT_METHOD_MP && (
-                            <div className="w-1.5 h-1.5 rounded-full bg-on-brand" />
-                          )}
-                        </div>
-                      </div>
-                      <p className="text-xs text-zinc-400 whitespace-normal break-words leading-tight mt-1">
-                        Tarjeta, débito o dinero en cuenta
-                      </p>
-                    </div>
-                  </motion.button>
-                  )}
-                </div>
-                {errors.paymentMethod && (
-                  <p className="text-xs text-rose-400 mt-1.5">{errors.paymentMethod}</p>
-                )}
-              </div>
-
-              {submitError && (
-                <div role="alert" className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
-                  {submitError}
-                </div>
-              )}
-
-              {/* Booking Action */}
-              <div className="pt-4 space-y-2.5">
-                <motion.button
-                  type="submit"
-                  disabled={confirmStatus === 'processing' || confirmStatus === 'success'}
-                  whileHover={confirmStatus === 'idle' ? { scale: 1.015 } : undefined}
-                  whileTap={confirmStatus === 'idle' ? { scale: 0.97 } : undefined}
-                  className={`w-full py-4 px-6 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all duration-200 cursor-pointer min-h-[56px] ${
-                    confirmStatus === 'success'
-                      ? 'text-white bg-emerald-500 shadow-[0_0_25px_rgba(16,185,129,0.5)] scale-[1.01]'
-                      : confirmStatus === 'processing'
-                      ? 'bg-brand-600 text-on-brand shadow-lg shadow-brand-600/30 cursor-wait'
-                      : 'text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/25 hover:shadow-emerald-500/35'
-                  }`}
-                >
-                  {confirmStatus === 'processing' ? (
-                    <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      <span>{paymentMethod === PAYMENT_METHOD_MP ? 'Generando Pago y Reserva...' : 'Procesando...'}</span>
-                    </>
-                  ) : confirmStatus === 'success' ? (
-                    <>
-                      <CheckCircle2 className="w-5 h-5 text-white" />
-                      <span>✅ ¡Reserva Lista!</span>
-                    </>
-                  ) : paymentMethod === PAYMENT_METHOD_MP ? (
-                    <>
-                      <CreditCard className="w-5 h-5" />
-                      <span>Confirmar y Pagar online</span>
-                    </>
-                  ) : (
-                    <>
-                      <MessageCircle className="w-5 h-5 fill-white stroke-none" />
-                      <span>Confirmar Reserva</span>
-                    </>
-                  )}
-                </motion.button>
-                <p className="text-center text-xs text-zinc-400">
-                  {paymentMethod === PAYMENT_METHOD_MP
-                    ? 'Al confirmar, se generará tu comprobante y el link de pago seguro de Mercado Pago.'
-                    : 'Al confirmar, se abrirá WhatsApp con el resumen de tu reserva preformateado.'}
-                </p>
-              </div>
-            </form>
           </div>
-        </div>
+        </form>
       </div>
     </div>
   )
