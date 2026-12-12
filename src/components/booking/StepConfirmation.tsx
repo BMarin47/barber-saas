@@ -270,8 +270,8 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
 
       {/* Datos y pago */}
       <div className="lg:col-span-7">
-        <div className="flex items-center justify-between gap-2 mb-1">
-          <h3 className="text-lg font-semibold text-zinc-50">Tus datos</h3>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 mb-1">
+          <h3 className="text-lg font-semibold text-zinc-50 whitespace-nowrap">Tus datos</h3>
           {hasAutofilledData && (
             <span className="text-sm text-ok">Completamos tus datos de la última vez</span>
           )}

@@ -119,14 +119,14 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
       <div className="relative rounded-3xl bg-zinc-900/60 border border-white/[0.12] overflow-hidden">
         <div aria-hidden className="absolute -top-16 -right-16 w-48 h-48 bg-brand-600/15 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative flex items-start justify-between gap-4 p-5 sm:p-6 border-b border-dashed border-white/20">
+        <div className="relative flex flex-col sm:flex-row sm:items-start justify-between gap-3 p-5 sm:p-6 border-b border-dashed border-white/20">
           <div className="min-w-0">
             <p className="text-sm text-brand-300">Comprobante de turno</p>
             <h3 className="font-display text-xl font-semibold text-zinc-50 text-balance">{tenant.name}</h3>
           </div>
-          <div className="text-right shrink-0">
+          <div className="sm:text-right min-w-0">
             <p className="text-sm text-zinc-300">Código</p>
-            <p className="font-mono text-base font-bold text-brand-300">#{bookingCode}</p>
+            <p className="font-mono text-sm font-bold text-brand-300 break-all">#{bookingCode}</p>
           </div>
         </div>
 
