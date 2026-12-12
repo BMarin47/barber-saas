@@ -300,7 +300,7 @@ export const StepDateTime: React.FC<StepDateTimeProps> = ({
             </span>
             <span>
               <span className="block text-sm text-zinc-300">Día elegido</span>
-              <span className="block text-base font-semibold text-zinc-50 capitalize">{friendlyDateText}</span>
+              <span className="block text-base font-semibold text-zinc-50">{friendlyDateText}</span>
             </span>
           </span>
           <span className="text-sm font-medium text-brand-300">Cambiar</span>
@@ -326,7 +326,7 @@ export const StepDateTime: React.FC<StepDateTimeProps> = ({
           </div>
         </div>
 
-        <div ref={carouselRef} className="flex items-stretch gap-2.5 overflow-x-auto pb-3 pt-1 -mx-1 px-1 scroll-smooth snap-x snap-mandatory">
+        <div ref={carouselRef} className="flex items-stretch gap-2.5 overflow-x-auto pb-3 pt-2 -mx-2 px-2 scroll-smooth snap-x snap-mandatory">
           {availableDays.map((d) => {
             const isSelected = selectedDate === d.dateStr
             const isDisabled = d.isPast || !d.isOpen
@@ -370,7 +370,7 @@ export const StepDateTime: React.FC<StepDateTimeProps> = ({
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-zinc-50">
-            Horarios para <span className="capitalize">{friendlyDateText}</span>
+            Horarios para {friendlyDateText}
           </h3>
           <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-300" aria-label="Referencias">
             <li className="inline-flex items-center gap-1.5"><span className="w-3.5 h-3.5 rounded bg-white/[0.04] border border-white/[0.3]" aria-hidden />Libre</li>

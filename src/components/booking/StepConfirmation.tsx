@@ -238,7 +238,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
               <Calendar className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
               <div>
                 <dt className="sr-only">Día y hora</dt>
-                <dd className="text-base font-semibold text-zinc-50 capitalize">{formattedDate}</dd>
+                <dd className="text-base font-semibold text-zinc-50 first-letter:uppercase">{formattedDate}</dd>
                 <dd className="text-sm font-semibold text-brand-300">{time} hs</dd>
               </div>
             </div>

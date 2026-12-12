@@ -396,7 +396,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
                     value={modalEmail}
                     onChange={(e) => setModalEmail(e.target.value)}
                     placeholder="tucorreo@gmail.com"
-                    className="w-full px-4 py-3 rounded-2xl bg-zinc-950 border border-white/[0.1] focus:border-brand-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+                    className="w-full px-4 py-3 rounded-2xl bg-zinc-950 border border-white/[0.1] focus:border-brand-500 text-base text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                   />
                 </div>
 
@@ -411,11 +411,11 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
                     value={modalName}
                     onChange={(e) => setModalName(e.target.value)}
                     placeholder="Ej. Lucas González"
-                    className="w-full px-4 py-3 rounded-2xl bg-zinc-950 border border-white/[0.1] focus:border-brand-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+                    className="w-full px-4 py-3 rounded-2xl bg-zinc-950 border border-white/[0.1] focus:border-brand-500 text-base text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                   />
                 </div>
 
-                {error && <p className="text-xs text-rose-400">{error}</p>}
+                {error && <p className="text-sm text-danger">{error}</p>}
 
                 <div className="pt-1 flex items-center gap-2.5">
                   <button
