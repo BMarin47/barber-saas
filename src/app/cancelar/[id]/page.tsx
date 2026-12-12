@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, use } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   Scissors,
   Calendar,
@@ -14,6 +14,15 @@ import {
   Loader2,
   ArrowLeft,
 } from 'lucide-react'
+import { mockTenant } from '@/data/mock-tenant'
+import { brandStyle } from '@/theme/brand'
+
+/** "2026-12-11" → "viernes 11 de diciembre" */
+function friendlyDate(dateStr: string): string {
+  const p = dateStr.split('-').map(Number)
+  if (p.length !== 3 || p.some(Number.isNaN)) return dateStr
+  return new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(p[0], p[1] - 1, p[2]))
+}
 
 interface BookingInfo {
   id: string
@@ -40,6 +49,7 @@ export default function CancelarTurnoPage({ params }: PageProps) {
   const [cancelling, setCancelling] = useState<boolean>(false)
   const [cancelled, setCancelled] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     async function fetchBooking() {
@@ -53,11 +63,11 @@ export default function CancelarTurnoPage({ params }: PageProps) {
             setCancelled(true)
           }
         } else {
-          setError(data.error || 'Turno no encontrado')
+          setError(data.error || 'No encontramos el turno')
         }
       } catch (err) {
         console.error(err)
-        setError('Error al consultar el turno')
+        setError('No pudimos consultar el turno. Revisá tu conexión e intentá de nuevo.')
       } finally {
         setLoading(false)
       }
@@ -82,176 +92,149 @@ export default function CancelarTurnoPage({ params }: PageProps) {
           setBooking({ ...booking, status: 'CANCELLED' })
         }
       } else {
-        setError(data.error || 'No se pudo cancelar el turno')
+        setError(data.error || 'No pudimos cancelar el turno. Probá de nuevo en un momento.')
       }
     } catch (err) {
       console.error(err)
-      setError('Ocurrió un error al intentar cancelar')
+      setError('No pudimos cancelar el turno. Revisá tu conexión e intentá de nuevo.')
     } finally {
       setCancelling(false)
     }
   }
 
-  return (
-    <main className="min-h-screen bg-black text-zinc-100 flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-gradient-to-b from-rose-600/10 via-violet-600/5 to-transparent blur-[120px] pointer-events-none" />
+  const row = (Icon: typeof User, label: string, value: React.ReactNode) => (
+    <div className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 border-t first:border-t-0 border-white/[0.08]">
+      <Icon className="w-5 h-5 text-brand-400 mt-0.5 shrink-0" aria-hidden />
+      <div>
+        <dt className="text-sm text-zinc-300">{label}</dt>
+        <dd className="text-base font-semibold text-zinc-50">{value}</dd>
+      </div>
+    </div>
+  )
 
-      {/* Brand Header */}
-      <div className="mb-8 text-center">
-        <Link href="/" className="inline-flex items-center gap-2.5 text-zinc-300 hover:text-white transition-colors">
-          <div className="w-9 h-9 rounded-xl bg-violet-600 flex items-center justify-center shadow-lg shadow-violet-600/30">
-            <Scissors className="w-4 h-4 text-white" />
-          </div>
-          <span className="font-bold text-lg tracking-tight">BarberSaaS</span>
+  return (
+    <main
+      style={brandStyle(mockTenant.primaryColor)}
+      className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center px-4 py-8 sm:py-12 relative overflow-hidden"
+    >
+      <div aria-hidden className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[320px] opacity-[0.1] blur-[120px] bg-brand-600 rounded-full pointer-events-none" />
+
+      <div className="relative mb-6 text-center">
+        <Link href="/" className="inline-flex items-center gap-2.5 min-h-11 text-zinc-200 hover:text-zinc-50 transition-colors">
+          <span className="w-9 h-9 rounded-lg bg-brand-600 text-on-brand flex items-center justify-center">
+            <Scissors className="w-4 h-4" aria-hidden />
+          </span>
+          <span className="font-display text-lg font-semibold">{mockTenant.name}</span>
         </Link>
       </div>
 
-      <div className="w-full max-w-md">
-        <div className="rounded-3xl bg-zinc-900/40 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-2xl shadow-2xl relative">
+      <div className="relative w-full max-w-md">
+        <div className="rounded-3xl bg-zinc-900/60 border border-white/[0.12] p-6 sm:p-8">
           {loading ? (
-            <div className="py-12 flex flex-col items-center justify-center gap-3">
-              <Loader2 className="w-8 h-8 text-violet-400 animate-spin" />
-              <p className="text-sm text-zinc-400">Buscando información de tu turno...</p>
+            <div className="py-10 flex flex-col items-center gap-4" role="status" aria-live="polite">
+              <Loader2 className="w-8 h-8 text-brand-400 animate-spin" aria-hidden />
+              <p className="text-base text-zinc-300">Buscando tu turno…</p>
+              <div className="w-full space-y-2.5 pt-2" aria-hidden>
+                <div className="h-5 rounded bg-white/[0.06] animate-pulse" />
+                <div className="h-5 w-3/4 rounded bg-white/[0.06] animate-pulse" />
+              </div>
             </div>
           ) : error && !booking ? (
-            <div className="py-8 text-center space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto">
-                <XCircle className="w-7 h-7" />
+            <div className="py-4 text-center space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-danger/10 border border-danger/30 text-danger flex items-center justify-center mx-auto">
+                <XCircle className="w-7 h-7" aria-hidden />
               </div>
-              <h2 className="text-xl font-bold text-white">Turno no encontrado</h2>
-              <p className="text-sm text-zinc-400">
-                El enlace de cancelación puede ser incorrecto o el turno ya no existe en el sistema.
+              <h1 className="font-display text-2xl font-semibold text-zinc-50">No encontramos tu turno</h1>
+              <p className="text-base text-zinc-300">
+                El enlace puede estar incompleto o el turno ya no existe. Si necesitás ayuda, escribinos por WhatsApp.
               </p>
               <Link
                 href="/"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-semibold text-white transition-colors"
+                className="inline-flex items-center justify-center gap-2 min-h-12 px-5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-base font-semibold text-zinc-50 transition-colors"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4" aria-hidden />
                 Volver al inicio
               </Link>
             </div>
           ) : cancelled ? (
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="text-center space-y-5 py-4"
+              className="text-center space-y-5"
             >
-              <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(16,185,129,0.15)]">
-                <CheckCircle2 className="w-8 h-8" />
+              <div className="w-16 h-16 rounded-full bg-ok/15 border border-ok/40 text-ok flex items-center justify-center mx-auto">
+                <CheckCircle2 className="w-9 h-9" aria-hidden />
               </div>
-
               <div>
-                <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 mb-2">
-                  Estado: Cancelado
-                </span>
-                <h2 className="text-2xl font-bold text-white">¡Turno Cancelado con Éxito!</h2>
-                <p className="text-xs sm:text-sm text-zinc-400 mt-2 max-w-xs mx-auto">
-                  Tu horario ha sido liberado en el sistema para que otro cliente pueda utilizarlo.
-                </p>
+                <h1 className="font-display text-2xl font-semibold text-zinc-50">Tu turno fue cancelado</h1>
+                <p className="text-base text-zinc-300 mt-2">Liberamos el horario para que lo use otra persona. ¡Gracias por avisar!</p>
               </div>
 
               {booking && (
-                <div className="bg-zinc-950/60 rounded-2xl p-4 border border-white/[0.06] text-left text-xs space-y-2">
-                  <div className="flex justify-between text-zinc-400">
-                    <span>Cliente:</span>
-                    <strong className="text-zinc-200">{booking.clientName}</strong>
-                  </div>
-                  <div className="flex justify-between text-zinc-400">
-                    <span>Servicio:</span>
-                    <strong className="text-zinc-200">{booking.serviceName}</strong>
-                  </div>
-                  <div className="flex justify-between text-zinc-400">
-                    <span>Fecha y hora:</span>
-                    <strong className="text-zinc-200">{booking.date} • {booking.time} hs</strong>
-                  </div>
-                </div>
+                <dl className="rounded-2xl bg-zinc-950/60 border border-white/[0.08] p-4 text-left">
+                  {row(User, 'A nombre de', booking.clientName)}
+                  {row(Scissors, 'Servicio', booking.serviceName)}
+                  {row(Calendar, 'Era el', <span className="inline-block first-letter:uppercase">{friendlyDate(booking.date)} · {booking.time} hs</span>)}
+                </dl>
               )}
 
-              <div className="pt-2">
-                <Link
-                  href="/"
-                  className="w-full py-3.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-all shadow-lg shadow-violet-600/25"
-                >
-                  <Calendar className="w-4 h-4" />
-                  <span>Reservar un nuevo turno</span>
-                </Link>
-              </div>
+              <Link
+                href="/"
+                className="w-full min-h-12 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-on-brand font-semibold text-base inline-flex items-center justify-center gap-2 transition-colors"
+              >
+                <Calendar className="w-5 h-5" aria-hidden />
+                Reservar un nuevo turno
+              </Link>
             </motion.div>
           ) : (
             <div className="space-y-6">
               <div className="text-center">
-                <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-3">
-                  <AlertTriangle className="w-6 h-6" />
+                <div className="w-14 h-14 rounded-2xl bg-danger/10 border border-danger/30 text-danger flex items-center justify-center mx-auto mb-3">
+                  <AlertTriangle className="w-7 h-7" aria-hidden />
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white">¿Deseas cancelar tu turno?</h2>
-                <p className="text-xs text-zinc-400 mt-1">
-                  Esta acción liberará tu lugar en la agenda inmediatamente.
-                </p>
+                <h1 className="font-display text-2xl sm:text-3xl font-semibold text-zinc-50">¿Querés cancelar tu turno?</h1>
+                <p className="text-base text-zinc-300 mt-2">Si cancelás, el horario queda libre para otra persona.</p>
               </div>
 
-              {/* Booking Card */}
               {booking && (
-                <div className="rounded-2xl bg-zinc-950/60 border border-white/[0.06] p-4 space-y-3 text-sm">
-                  <div className="flex items-center gap-3">
-                    <User className="w-4 h-4 text-violet-400" />
-                    <div>
-                      <span className="text-[10px] uppercase font-semibold text-zinc-500 block">Cliente</span>
-                      <strong className="text-zinc-200">{booking.clientName}</strong>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 pt-2 border-t border-white/[0.04]">
-                    <Scissors className="w-4 h-4 text-violet-400" />
-                    <div>
-                      <span className="text-[10px] uppercase font-semibold text-zinc-500 block">Servicio</span>
-                      <strong className="text-zinc-200">{booking.serviceName}</strong>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 pt-2 border-t border-white/[0.04]">
-                    <Clock className="w-4 h-4 text-violet-400" />
-                    <div>
-                      <span className="text-[10px] uppercase font-semibold text-zinc-500 block">Fecha & Horario</span>
-                      <strong className="text-zinc-200">{booking.date} a las {booking.time} hs</strong>
-                    </div>
-                  </div>
-                </div>
+                <dl className="rounded-2xl bg-zinc-950/60 border border-white/[0.08] p-4">
+                  {row(User, 'A nombre de', booking.clientName)}
+                  {row(Scissors, 'Servicio', booking.serviceName)}
+                  {row(Clock, 'Día y hora', <span className="inline-block first-letter:uppercase">{friendlyDate(booking.date)} · {booking.time} hs</span>)}
+                </dl>
               )}
 
               {error && (
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
+                <div role="alert" className="p-3.5 rounded-xl bg-danger/10 border border-danger/40 text-sm text-zinc-100">
                   {error}
                 </div>
               )}
 
-              <div className="space-y-3 pt-2">
-                <motion.button
+              <div className="space-y-3">
+                <button
                   type="button"
                   onClick={handleCancelBooking}
                   disabled={cancelling}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full py-4 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-base flex items-center justify-center gap-2 shadow-lg shadow-rose-600/30 transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full min-h-14 px-6 rounded-xl bg-danger hover:brightness-110 text-zinc-950 font-semibold text-base flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-60 disabled:cursor-wait"
                 >
                   {cancelling ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      <span>Cancelando turno...</span>
+                      <Loader2 className="w-5 h-5 animate-spin" aria-hidden />
+                      <span>Cancelando…</span>
                     </>
                   ) : (
                     <>
-                      <XCircle className="w-5 h-5" />
-                      <span>Cancelar mi turno</span>
+                      <XCircle className="w-5 h-5" aria-hidden />
+                      <span>Sí, cancelar mi turno</span>
                     </>
                   )}
-                </motion.button>
+                </button>
 
                 <Link
                   href="/"
-                  className="w-full py-3 px-4 rounded-xl bg-transparent hover:bg-white/[0.04] text-zinc-400 hover:text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                  className="w-full min-h-12 px-4 rounded-xl border border-white/[0.14] hover:border-white/30 text-zinc-100 text-base font-medium flex items-center justify-center gap-2 transition-colors"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft className="w-4 h-4" aria-hidden />
                   <span>No, mantener mi turno</span>
                 </Link>
               </div>

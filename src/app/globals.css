@@ -1,36 +1,99 @@
 @import "tailwindcss";
 
+/* ───────── Sistema de diseño ─────────
+   Fondo oscuro cálido, acento = color de marca del negocio (--brand),
+   texto crema. Las variables --brand y --brand-on las define cada página
+   del negocio (ver src/theme/brand.ts). */
 :root {
-  --background: #09090b;
-  --foreground: #f4f4f5;
-  --accent-primary: #8b5cf6;
-  --accent-glow: rgba(139, 92, 246, 0.25);
+  --brand: #d4a24c;
+  --brand-on: #16110a;
+  --brand-lift: #e0b560;
+  --background: #14110e;
+  --foreground: #f3eee6;
+}
+
+@theme inline {
+  /* Tipografías: Geist de verdad + serif de carácter para títulos */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-display), Georgia, 'Times New Roman', serif;
+
+  /* Neutros cálidos (reemplazan el zinc azulado de Tailwind) */
+  --color-zinc-50: #faf7f2;
+  --color-zinc-100: #f3eee6;
+  --color-zinc-200: #e4dccf;
+  --color-zinc-300: #cfc4b3;
+  --color-zinc-400: #b3a893;
+  --color-zinc-500: #958b79;
+  --color-zinc-600: #6c6355;
+  --color-zinc-700: #4a4237;
+  --color-zinc-800: #2f2a23;
+  --color-zinc-900: #1f1b17;
+  --color-zinc-950: #14110e;
+
+  /* Escala de marca derivada de --brand */
+  --color-brand-100: color-mix(in oklab, var(--brand), white 80%);
+  --color-brand-300: color-mix(in oklab, var(--brand-lift), white 30%);
+  --color-brand-400: var(--brand-lift);
+  --color-brand-500: color-mix(in oklab, var(--brand), white 10%);
+  --color-brand-600: var(--brand);
+  --color-brand-700: color-mix(in oklab, var(--brand), black 22%);
+  --color-on-brand: var(--brand-on);
+
+  /* Estados sobrios */
+  --color-ok: #5fb37c;
+  --color-danger: #e5736b;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
-  background-color: #09090b;
-  color: #f4f4f5;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
   overflow-x: hidden;
   min-height: 100vh;
 }
 
-/* Custom scrollbar for horizontal date carousels */
+/* Títulos grandes: serif de carácter, con moderación */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Respetar a quienes piden menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Foco visible para teclado */
+:focus-visible {
+  outline: 2px solid var(--color-brand-400);
+  outline-offset: 2px;
+}
+
+/* Scroll horizontal de días */
 ::-webkit-scrollbar {
-  height: 5px;
-  width: 5px;
+  height: 6px;
+  width: 6px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #18181b;
+  background: var(--color-zinc-900);
   border-radius: 9999px;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: var(--color-zinc-700);
   border-radius: 9999px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #8b5cf6;
+  background: var(--color-brand-600);
 }

@@ -2,16 +2,7 @@
 
 import React, { useState, useCallback, useEffect, useRef, useMemo } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import {
-  Scissors,
-  Calendar,
-  CheckCircle2,
-  Star,
-  MapPin,
-  Edit3,
-  ChevronDown,
-  Check,
-} from 'lucide-react'
+import { Scissors, Calendar, CheckCircle2 } from 'lucide-react'
 import {
   TenantInfo,
   ServiceItem,
@@ -19,6 +10,7 @@ import {
 } from '@/types/booking'
 import { StepServiceAndProfessional } from './StepServiceAndProfessional'
 import { StepDateTime } from './StepDateTime'
+import { StepPanel } from './StepPanel'
 import { StepConfirmation } from './StepConfirmation'
 import { BookingSuccessTicket } from './BookingSuccessTicket'
 import { PaymentBrickPanel } from './PaymentBrickPanel'
@@ -200,13 +192,15 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   }, [])
 
   // Paso 1: Salto instantáneo (Zero Delay) al tocar servicio -> directo a Fecha y Hora
+  // Al tocar un servicio se marca como elegido y, tras un instante breve, se pasa a Día y horario
+  const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => {
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current)
+  }, [])
   const handleSelectService = useCallback((service: ServiceItem) => {
     setSelectedService(service)
-    setActivePanel(2)
-  }, [])
-
-  const handleAdvanceToStep2 = useCallback(() => {
-    setActivePanel(2)
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current)
+    advanceTimerRef.current = setTimeout(() => setActivePanel(2), 260)
   }, [])
 
   // Step 2 Date & Time
@@ -440,7 +434,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const isStep3Complete = !!client.name && !!client.phone
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-3 sm:px-6 py-2">
+    <div className="w-full max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
       <AnimatePresence mode="wait">
         {isSuccess && brick && mpPublicKey ? (
           <motion.div key="payment-brick" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
@@ -476,446 +470,99 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
             />
           </motion.div>
         ) : (
-          <div className="space-y-3">
-            {/* Header de Identidad de Marca y Ubicación */}
-            <div className="rounded-2xl bg-zinc-900/40 border border-white/[0.08] p-3 sm:p-4 backdrop-blur-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center shrink-0 shadow-inner">
-                  <Scissors className="w-5 h-5 text-violet-400" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                      {tenant.name}
-                    </h1>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full">
-                      <Star className="w-3 h-3 fill-emerald-400 text-emerald-400" />{' '}
-                      {tenant.rating || '4.95'}
-                    </span>
-                  </div>
-                  {tenant.address && (
-                    <p className="flex items-center gap-1 text-xs text-zinc-400 mt-0.5">
-                      <MapPin className="w-3.5 h-3.5 text-violet-400 shrink-0" />
-                      <span>{tenant.address}</span>
-                    </p>
-                  )}
-                </div>
-              </div>
+          <div className="rounded-3xl bg-zinc-900/40 border border-white/[0.08] shadow-2xl overflow-hidden divide-y divide-white/[0.06]">
+            <StepPanel
+              n={1}
+              title="Elegí tu servicio"
+              icon={Scissors}
+              active={activePanel === 1}
+              complete={isStep1Complete}
+              enabled
+              hint="Elegí qué te querés hacer"
+              summary={selectedService && (
+                <>
+                  <span className="font-medium text-zinc-100">{selectedService.name}</span>
+                  <span className="text-zinc-400"> · {formatPrice(selectedService.price)}</span>
+                </>
+              )}
+              onToggle={() => handleTogglePanel(1)}
+              panelRef={panel1Ref}
+            >
+              <StepServiceAndProfessional
+                services={services}
+                selectedService={selectedService}
+                onSelectService={handleSelectService}
+                currency={tenant.currency}
+              />
+            </StepPanel>
 
-              <div className="flex items-center gap-2 text-xs text-zinc-400 self-end sm:self-center">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="font-mono text-[11px] text-zinc-300">
-                  Lun a Sáb: 09:00 - 21:00 hs
-                </span>
-              </div>
-            </div>
+            <StepPanel
+              n={2}
+              title="Día y horario"
+              icon={Calendar}
+              active={activePanel === 2 && !!selectedService}
+              complete={isStep2Complete}
+              enabled={canOpenPanel(2)}
+              hint={canOpenPanel(2) ? 'Elegí el día y la hora de tu turno' : 'Primero elegí un servicio'}
+              summary={
+                <>
+                  <span className="font-medium text-zinc-100">{friendlyDateSummary}</span>
+                  <span className="text-brand-300 font-semibold"> · {selectedTime} hs</span>
+                </>
+              }
+              onToggle={() => handleTogglePanel(2)}
+              panelRef={panel2Ref}
+            >
+              {selectedService && (
+                <StepDateTime
+                  service={selectedService}
+                  selectedDate={selectedDate}
+                  selectedTime={selectedTime}
+                  onSelectDate={handleSelectDate}
+                  onSelectTime={handleSelectTime}
+                  tenantId={tenant.id}
+                  notice={slotNotice}
+                  refreshKey={refreshKey}
+                />
+              )}
+            </StepPanel>
 
-            {/* Contenedor Principal del Acordeón con Altura Controlada (Zero Global Scroll) */}
-            <div className="rounded-3xl bg-zinc-900/30 border border-white/[0.08] backdrop-blur-2xl shadow-2xl overflow-hidden divide-y divide-white/[0.06]">
-              {/* ======================================================== */}
-              {/* PANEL 1: SERVICIO                                        */}
-              {/* ======================================================== */}
-              <div ref={panel1Ref} className="transition-colors scroll-mt-4 sm:scroll-mt-6">
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => handleTogglePanel(1)}
-                  className={`w-full p-4 sm:p-5 flex items-center justify-between transition-colors cursor-pointer select-none ${
-                    activePanel === 1
-                      ? 'bg-zinc-900/80'
-                      : 'hover:bg-white/[0.03] bg-transparent'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                    <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 font-bold text-xs transition-all ${
-                        isStep1Complete && activePanel !== 1
-                          ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                          : activePanel === 1
-                          ? 'bg-violet-600 border border-violet-400 text-white shadow-[0_0_14px_rgba(139,92,246,0.35)]'
-                          : 'bg-zinc-800/80 border border-white/[0.08] text-zinc-400'
-                      }`}
-                    >
-                      {isStep1Complete && activePanel !== 1 ? (
-                        <Check className="w-4 h-4 stroke-[3]" />
-                      ) : (
-                        '1'
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <h2
-                          className={`text-sm sm:text-base font-bold transition-colors truncate flex items-center gap-2 ${
-                            activePanel === 1
-                              ? 'text-white'
-                              : isStep1Complete
-                              ? 'text-zinc-200'
-                              : 'text-zinc-400'
-                          }`}
-                        >
-                          <Scissors className="w-4 h-4 text-violet-400 shrink-0" />
-                          <span>Servicio</span>
-                        </h2>
-                        {activePanel === 1 && (
-                          <span className="text-[10px] font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/20 px-2 py-0.5 rounded-full shrink-0">
-                            En selección
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Resumen inteligente en una sola línea cuando está cerrado */}
-                      {activePanel !== 1 && (
-                        <p className="text-xs text-zinc-400 truncate mt-0.5 flex items-center gap-1.5">
-                          {isStep1Complete ? (
-                            <>
-                              <span className="text-emerald-400 font-medium">✔️</span>
-                              <span className="text-zinc-200 font-medium truncate">
-                                {selectedService?.name}
-                              </span>
-                              <span className="text-zinc-400 font-mono shrink-0">
-                                • {formatPrice(selectedService!.price)}
-                              </span>
-                            </>
-                          ) : (
-                            <span className="text-zinc-500">
-                              Elige el servicio que deseas realizarte
-                            </span>
-                          )}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 shrink-0 ml-3">
-                    {activePanel !== 1 && isStep1Complete && (
-                      <span className="text-[11px] font-medium text-violet-300 bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/20 px-2.5 py-1 rounded-full flex items-center gap-1 transition-all">
-                        <Edit3 className="w-3 h-3" />
-                        <span className="hidden sm:inline">Modificar</span>
-                      </span>
-                    )}
-                    <ChevronDown
-                      className={`w-4 h-4 text-zinc-400 transition-transform duration-250 ${
-                        activePanel === 1 ? 'rotate-180 text-violet-400' : ''
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <AnimatePresence initial={false}>
-                  {activePanel === 1 && (
-                    <motion.div
-                      key="panel-1-content"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{
-                        height: 'auto',
-                        opacity: 1,
-                        transition: {
-                          height: { type: 'spring', stiffness: 300, damping: 30 },
-                          opacity: { duration: 0.18 },
-                        },
-                      }}
-                      exit={{
-                        height: 0,
-                        opacity: 0,
-                        transition: {
-                          height: { duration: 0.18, ease: 'easeOut' },
-                          opacity: { duration: 0.12 },
-                        },
-                      }}
-                      className="overflow-hidden border-t border-white/[0.06]"
-                    >
-                      <div className="p-4 sm:p-6">
-                        <StepServiceAndProfessional
-                          services={services}
-                          selectedService={selectedService}
-                          onSelectService={handleSelectService}
-                          onAdvanceToStep2={handleAdvanceToStep2}
-                          currency={tenant.currency}
-                        />
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* ======================================================== */}
-              {/* PANEL 2: FECHA Y HORARIO                                 */}
-              {/* ======================================================== */}
-              <div ref={panel2Ref} className="transition-colors scroll-mt-4 sm:scroll-mt-6">
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => handleTogglePanel(2)}
-                  className={`w-full p-4 sm:p-5 flex items-center justify-between transition-colors select-none ${
-                    !canOpenPanel(2)
-                      ? 'opacity-60 cursor-not-allowed bg-transparent'
-                      : activePanel === 2
-                      ? 'bg-zinc-900/80 cursor-pointer'
-                      : 'hover:bg-white/[0.03] cursor-pointer bg-transparent'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                    <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 font-bold text-xs transition-all ${
-                        isStep2Complete && activePanel !== 2
-                          ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                          : activePanel === 2
-                          ? 'bg-violet-600 border border-violet-400 text-white shadow-[0_0_14px_rgba(139,92,246,0.35)]'
-                          : 'bg-zinc-800/80 border border-white/[0.08] text-zinc-400'
-                      }`}
-                    >
-                      {isStep2Complete && activePanel !== 2 ? (
-                        <Check className="w-4 h-4 stroke-[3]" />
-                      ) : (
-                        '2'
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <h2
-                          className={`text-sm sm:text-base font-bold transition-colors truncate flex items-center gap-2 ${
-                            activePanel === 2
-                              ? 'text-white'
-                              : isStep2Complete
-                              ? 'text-zinc-200'
-                              : 'text-zinc-400'
-                          }`}
-                        >
-                          <Calendar className="w-4 h-4 text-violet-400 shrink-0" />
-                          <span>Fecha y Horario</span>
-                        </h2>
-                        {activePanel === 2 && (
-                          <span className="text-[10px] font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/20 px-2 py-0.5 rounded-full shrink-0">
-                            En selección
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Resumen inteligente en una sola línea cuando está cerrado */}
-                      {activePanel !== 2 && (
-                        <p className="text-xs text-zinc-400 truncate mt-0.5 flex items-center gap-1.5">
-                          {isStep2Complete ? (
-                            <>
-                              <span className="text-emerald-400 font-medium">✔️</span>
-                              <span className="text-zinc-200 font-medium truncate">
-                                {friendlyDateSummary}
-                              </span>
-                              <span className="text-violet-400 font-semibold shrink-0">
-                                • {selectedTime} hs
-                              </span>
-                            </>
-                          ) : (
-                            <span className="text-zinc-500">
-                              {canOpenPanel(2)
-                                ? 'Elige el día y la hora de tu cita'
-                                : 'Completa el Paso 1 para habilitar fechas'}
-                            </span>
-                          )}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 shrink-0 ml-3">
-                    {activePanel !== 2 && isStep2Complete && (
-                      <span className="text-[11px] font-medium text-violet-300 bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/20 px-2.5 py-1 rounded-full flex items-center gap-1 transition-all">
-                        <Edit3 className="w-3 h-3" />
-                        <span className="hidden sm:inline">Modificar</span>
-                      </span>
-                    )}
-                    <ChevronDown
-                      className={`w-4 h-4 text-zinc-400 transition-transform duration-250 ${
-                        activePanel === 2 ? 'rotate-180 text-violet-400' : ''
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <AnimatePresence initial={false}>
-                  {activePanel === 2 && selectedService && (
-                    <motion.div
-                      key="panel-2-content"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{
-                        height: 'auto',
-                        opacity: 1,
-                        transition: {
-                          height: { type: 'spring', stiffness: 300, damping: 30 },
-                          opacity: { duration: 0.18 },
-                        },
-                      }}
-                      exit={{
-                        height: 0,
-                        opacity: 0,
-                        transition: {
-                          height: { duration: 0.18, ease: 'easeOut' },
-                          opacity: { duration: 0.12 },
-                        },
-                      }}
-                      className="overflow-hidden border-t border-white/[0.06]"
-                    >
-                      <div className="p-4 sm:p-6">
-                        <StepDateTime
-                          service={selectedService}
-                          selectedDate={selectedDate}
-                          selectedTime={selectedTime}
-                          onSelectDate={handleSelectDate}
-                          onSelectTime={handleSelectTime}
-                          tenantId={tenant.id}
-                          notice={slotNotice}
-                          refreshKey={refreshKey}
-                        />
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* ======================================================== */}
-              {/* PANEL 3: TUS DATOS & CONFIRMACIÓN                        */}
-              {/* ======================================================== */}
-              <div ref={panel3Ref} className="transition-colors scroll-mt-4 sm:scroll-mt-6">
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => handleTogglePanel(3)}
-                  className={`w-full p-4 sm:p-5 flex items-center justify-between transition-colors select-none ${
-                    !canOpenPanel(3)
-                      ? 'opacity-60 cursor-not-allowed bg-transparent'
-                      : activePanel === 3
-                      ? 'bg-zinc-900/80 cursor-pointer'
-                      : 'hover:bg-white/[0.03] cursor-pointer bg-transparent'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                    <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 font-bold text-xs transition-all ${
-                        isStep3Complete && activePanel !== 3
-                          ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                          : activePanel === 3
-                          ? 'bg-violet-600 border border-violet-400 text-white shadow-[0_0_14px_rgba(139,92,246,0.35)]'
-                          : 'bg-zinc-800/80 border border-white/[0.08] text-zinc-400'
-                      }`}
-                    >
-                      {isStep3Complete && activePanel !== 3 ? (
-                        <Check className="w-4 h-4 stroke-[3]" />
-                      ) : (
-                        '3'
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <h2
-                          className={`text-sm sm:text-base font-bold transition-colors truncate flex items-center gap-2 ${
-                            activePanel === 3
-                              ? 'text-white'
-                              : isStep3Complete
-                              ? 'text-zinc-200'
-                              : 'text-zinc-400'
-                          }`}
-                        >
-                          <CheckCircle2 className="w-4 h-4 text-violet-400 shrink-0" />
-                          <span>Tus Datos & Confirmación</span>
-                        </h2>
-                        {activePanel === 3 && (
-                          <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full shrink-0">
-                            Paso final
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Resumen inteligente en una sola línea cuando está cerrado */}
-                      {activePanel !== 3 && (
-                        <p className="text-xs text-zinc-400 truncate mt-0.5 flex items-center gap-1.5">
-                          {isStep3Complete ? (
-                            <>
-                              <span className="text-emerald-400 font-medium">✔️</span>
-                              <span className="text-zinc-200 font-medium truncate">
-                                {client.name}
-                              </span>
-                              <span className="text-zinc-400 font-mono shrink-0">
-                                • +54 9 {client.phone}
-                              </span>
-                            </>
-                          ) : (
-                            <span className="text-zinc-500">
-                              {canOpenPanel(3)
-                                ? 'Ingresa tus datos para confirmar vía WhatsApp'
-                                : 'Completa los pasos previos para confirmar'}
-                            </span>
-                          )}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 shrink-0 ml-3">
-                    {activePanel !== 3 && isStep3Complete && (
-                      <span className="text-[11px] font-medium text-violet-300 bg-violet-500/10 hover:bg-violet-500/20 border border-violet-500/20 px-2.5 py-1 rounded-full flex items-center gap-1 transition-all">
-                        <Edit3 className="w-3 h-3" />
-                        <span className="hidden sm:inline">Modificar</span>
-                      </span>
-                    )}
-                    <ChevronDown
-                      className={`w-4 h-4 text-zinc-400 transition-transform duration-250 ${
-                        activePanel === 3 ? 'rotate-180 text-violet-400' : ''
-                      }`}
-                    />
-                  </div>
-                </div>
-
-                <AnimatePresence initial={false}>
-                  {activePanel === 3 &&
-                    selectedService &&
-                    selectedDate &&
-                    selectedTime && (
-                      <motion.div
-                        key="panel-3-content"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{
-                          height: 'auto',
-                          opacity: 1,
-                          transition: {
-                            height: { type: 'spring', stiffness: 300, damping: 30 },
-                            opacity: { duration: 0.18 },
-                          },
-                        }}
-                        exit={{
-                          height: 0,
-                          opacity: 0,
-                          transition: {
-                            height: { duration: 0.18, ease: 'easeOut' },
-                            opacity: { duration: 0.12 },
-                          },
-                        }}
-                        className="overflow-hidden border-t border-white/[0.06]"
-                      >
-                        <div className="p-4 sm:p-6">
-                          <StepConfirmation
-                            tenant={tenant}
-                            service={selectedService}
-                              date={selectedDate}
-                            time={selectedTime}
-                            client={client}
-                            onChangeClient={handleChangeClient}
-                            onConfirmBooking={handleConfirmBooking}
-                            currency={tenant.currency}
-                            paymentMethod={selectedPaymentMethod}
-                            onSelectPaymentMethod={setSelectedPaymentMethod}
-                            confirmStatus={confirmStatus}
-                            setConfirmStatus={setConfirmStatus}
-                            hasAutofilledData={hasAutofilledData}
-                            embeddedPayment={!!mpPublicKey}
-                          />
-                        </div>
-                      </motion.div>
-                    )}
-                </AnimatePresence>
-              </div>
-            </div>
+            <StepPanel
+              n={3}
+              title="Tus datos y confirmación"
+              icon={CheckCircle2}
+              active={activePanel === 3 && !!selectedService && !!selectedDate && !!selectedTime}
+              complete={isStep3Complete}
+              enabled={canOpenPanel(3)}
+              hint={canOpenPanel(3) ? 'Completá tus datos para confirmar' : 'Primero elegí servicio, día y horario'}
+              summary={
+                <>
+                  <span className="font-medium text-zinc-100">{client.name}</span>
+                  <span className="text-zinc-400"> · {client.phone}</span>
+                </>
+              }
+              onToggle={() => handleTogglePanel(3)}
+              panelRef={panel3Ref}
+            >
+              {selectedService && selectedDate && selectedTime && (
+                <StepConfirmation
+                  tenant={tenant}
+                  service={selectedService}
+                  date={selectedDate}
+                  time={selectedTime}
+                  client={client}
+                  onChangeClient={handleChangeClient}
+                  onConfirmBooking={handleConfirmBooking}
+                  currency={tenant.currency}
+                  paymentMethod={selectedPaymentMethod}
+                  onSelectPaymentMethod={setSelectedPaymentMethod}
+                  confirmStatus={confirmStatus}
+                  setConfirmStatus={setConfirmStatus}
+                  hasAutofilledData={hasAutofilledData}
+                  embeddedPayment={!!mpPublicKey}
+                />
+              )}
+            </StepPanel>
           </div>
         )}
       </AnimatePresence>
