@@ -130,7 +130,7 @@ export default function QrGeneratorPage() {
           {/* Header */}
           <div className="space-y-1">
             <div className="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center mx-auto shadow-lg shadow-brand-600/30 mb-3 print:hidden">
-              <Scissors className="w-6 h-6 text-white" />
+              <Scissors className="w-6 h-6 text-on-brand" />
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight print:text-black">
               The Golden Blade

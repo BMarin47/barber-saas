@@ -101,7 +101,7 @@ export default function CancelarTurnoPage({ params }: PageProps) {
       <div className="mb-8 text-center">
         <Link href="/" className="inline-flex items-center gap-2.5 text-zinc-300 hover:text-white transition-colors">
           <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shadow-lg shadow-brand-600/30">
-            <Scissors className="w-4 h-4 text-white" />
+            <Scissors className="w-4 h-4 text-on-brand" />
           </div>
           <span className="font-bold text-lg tracking-tight">BarberSaaS</span>
         </Link>

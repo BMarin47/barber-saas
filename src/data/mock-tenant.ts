@@ -1,10 +1,10 @@
-import { TenantInfo, ServiceItem } from '@/types/booking'
+﻿import { TenantInfo, ServiceItem } from '@/types/booking'
 
 export const mockTenant: TenantInfo = {
   id: 'tenant-golden-blade',
   slug: 'golden-blade',
   name: 'The Golden Blade Barber Club',
-  description: 'Barbería de alta gama especializada en cortes clásicos, fades quirúrgicos y ritual tradicional de barba a navaja con toallas calientes.',
+  description: 'BarberÃ­a de alta gama especializada en cortes clÃ¡sicos, fades quirÃºrgicos y ritual tradicional de barba a navaja con toallas calientes.',
   phone: '+54 9 260 465-4255',
   whatsappNumber: '5492604654255',
   address: 'Av. Ballofet y Quiroga, San Rafael',
@@ -15,7 +15,7 @@ export const mockTenant: TenantInfo = {
   currency: 'ARS',
   rating: 4.96,
   reviewCount: 382,
-  openingHours: 'Lun a Sáb: 09:00 - 21:00 hs',
+  openingHours: 'Lun a SÃ¡b: 09:00 - 21:00 hs',
 }
 
 export const mockServices: ServiceItem[] = [
@@ -23,10 +23,10 @@ export const mockServices: ServiceItem[] = [
     id: 'srv-corte',
     tenantId: 'tenant-golden-blade',
     name: 'Corte de Pelo',
-    description: 'Corte clásico o degradé moderno con tijera y máquina, lavado capilar y peinado con cera importada.',
+    description: 'Corte clÃ¡sico o degradÃ© moderno con tijera y mÃ¡quina, lavado capilar y peinado con cera importada.',
     price: 15000,
     duration: 30,
-    category: 'Clásicos',
+    category: 'ClÃ¡sicos',
     popular: false,
     imageUrl: 'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=600&auto=format&fit=crop&q=80',
   },
@@ -45,7 +45,7 @@ export const mockServices: ServiceItem[] = [
     id: 'srv-solo-barba',
     tenantId: 'tenant-golden-blade',
     name: 'Solo Barba',
-    description: 'Perfilado simétrico con navaja tradicional, doble toalla vaporizada con esencias y aceites nutritivos.',
+    description: 'Perfilado simÃ©trico con navaja tradicional, doble toalla vaporizada con esencias y aceites nutritivos.',
     price: 10000,
     duration: 30,
     category: 'Barba',

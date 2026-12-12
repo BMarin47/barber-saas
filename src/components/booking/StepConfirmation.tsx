@@ -478,7 +478,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                           }`}
                         >
                           {paymentMethod === PAYMENT_METHOD_CASH && (
-                            <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-on-brand" />
                           )}
                         </div>
                       </div>
@@ -526,7 +526,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                           }`}
                         >
                           {paymentMethod === PAYMENT_METHOD_MP && (
-                            <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-on-brand" />
                           )}
                         </div>
                       </div>
@@ -555,12 +555,12 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                   disabled={confirmStatus === 'processing' || confirmStatus === 'success'}
                   whileHover={confirmStatus === 'idle' ? { scale: 1.015 } : undefined}
                   whileTap={confirmStatus === 'idle' ? { scale: 0.97 } : undefined}
-                  className={`w-full py-4 px-6 rounded-2xl text-white font-bold text-base flex items-center justify-center gap-3 transition-all duration-200 cursor-pointer min-h-[56px] ${
+                  className={`w-full py-4 px-6 rounded-2xl font-bold text-base flex items-center justify-center gap-3 transition-all duration-200 cursor-pointer min-h-[56px] ${
                     confirmStatus === 'success'
-                      ? 'bg-emerald-500 shadow-[0_0_25px_rgba(16,185,129,0.5)] scale-[1.01]'
+                      ? 'text-white bg-emerald-500 shadow-[0_0_25px_rgba(16,185,129,0.5)] scale-[1.01]'
                       : confirmStatus === 'processing'
-                      ? 'bg-brand-600 shadow-lg shadow-brand-600/30 cursor-wait'
-                      : 'bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/25 hover:shadow-emerald-500/35'
+                      ? 'bg-brand-600 text-on-brand shadow-lg shadow-brand-600/30 cursor-wait'
+                      : 'text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/25 hover:shadow-emerald-500/35'
                   }`}
                 >
                   {confirmStatus === 'processing' ? (

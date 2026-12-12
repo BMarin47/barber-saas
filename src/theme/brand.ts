@@ -32,8 +32,20 @@ export function textOnBrand(hex: string): string {
   return contrast(l, luminance([255, 255, 255])) >= contrast(l, luminance([22, 17, 10])) ? '#ffffff' : '#16110a'
 }
 
+const BG_LUMINANCE = luminance([20, 17, 14]) // fondo oscuro de la página (#14110e)
+
+/** Aclara el color de marca, mezclándolo con blanco, hasta lograr contraste AA (4,5:1) como texto sobre el fondo oscuro. */
+export function liftForDarkBg(hex: string): string {
+  const base = parseHex(hex) ?? parseHex(DEFAULT_BRAND)!
+  for (let t = 0; t <= 1.0001; t += 0.05) {
+    const c = base.map((v) => Math.round(v + (255 - v) * t)) as [number, number, number]
+    if (contrast(luminance(c), BG_LUMINANCE) >= 4.5) return `rgb(${c[0]} ${c[1]} ${c[2]})`
+  }
+  return '#ffffff'
+}
+
 /** Variables CSS del tema del negocio. Se aplican en el contenedor de la página. */
 export function brandStyle(primaryColor?: string | null): CSSProperties {
   const color = primaryColor && parseHex(primaryColor) ? primaryColor : DEFAULT_BRAND
-  return { '--brand': color, '--brand-on': textOnBrand(color) } as CSSProperties
+  return { '--brand': color, '--brand-on': textOnBrand(color), '--brand-lift': liftForDarkBg(color) } as CSSProperties
 }

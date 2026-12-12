@@ -7,6 +7,7 @@
 :root {
   --brand: #d4a24c;
   --brand-on: #16110a;
+  --brand-lift: #e0b560;
   --background: #14110e;
   --foreground: #f3eee6;
 }
@@ -32,8 +33,8 @@
 
   /* Escala de marca derivada de --brand */
   --color-brand-100: color-mix(in oklab, var(--brand), white 80%);
-  --color-brand-300: color-mix(in oklab, var(--brand), white 50%);
-  --color-brand-400: color-mix(in oklab, var(--brand), white 28%);
+  --color-brand-300: color-mix(in oklab, var(--brand-lift), white 30%);
+  --color-brand-400: var(--brand-lift);
   --color-brand-500: color-mix(in oklab, var(--brand), white 10%);
   --color-brand-600: var(--brand);
   --color-brand-700: color-mix(in oklab, var(--brand), black 22%);
