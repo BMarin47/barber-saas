@@ -105,9 +105,9 @@ export default function QrGeneratorPage() {
   }
 
   return (
-    <main className="min-h-screen bg-black text-zinc-100 flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden print:bg-white print:text-black">
+    <main className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center px-4 py-8 relative overflow-hidden print:bg-white print:text-black">
       {/* Background ambient gradient */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-b from-violet-600/10 via-indigo-600/5 to-transparent blur-[120px] pointer-events-none print:hidden" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-b from-brand-600/10 via-transparent to-transparent blur-[120px] pointer-events-none print:hidden" />
 
       {/* Top Bar */}
       <div className="w-full max-w-xl flex items-center justify-between mb-6 print:hidden">
@@ -119,7 +119,7 @@ export default function QrGeneratorPage() {
           <span>Volver a la App</span>
         </Link>
 
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-violet-400 bg-violet-500/10 border border-violet-500/20 px-3 py-1 rounded-full">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-400 bg-brand-500/10 border border-brand-500/20 px-3 py-1 rounded-full">
           <Sparkles className="w-3.5 h-3.5" /> Generador de QR
         </span>
       </div>
@@ -129,7 +129,7 @@ export default function QrGeneratorPage() {
         <div className="rounded-3xl bg-zinc-900/40 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-2xl shadow-2xl text-center space-y-6 print:bg-white print:border-none print:shadow-none print:p-0">
           {/* Header */}
           <div className="space-y-1">
-            <div className="w-12 h-12 rounded-2xl bg-violet-600 flex items-center justify-center mx-auto shadow-lg shadow-violet-600/30 mb-3 print:hidden">
+            <div className="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center mx-auto shadow-lg shadow-brand-600/30 mb-3 print:hidden">
               <Scissors className="w-6 h-6 text-white" />
             </div>
             <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight print:text-black">
@@ -158,14 +158,14 @@ export default function QrGeneratorPage() {
 
           {/* Target URL indicator */}
           <div className="rounded-2xl bg-zinc-950/60 border border-white/[0.06] p-3 text-xs text-zinc-400 flex items-center justify-between gap-2 print:hidden">
-            <span className="truncate font-mono text-[11px] text-zinc-300">
+            <span className="truncate font-mono text-xs text-zinc-300">
               {appUrl}
             </span>
             <a
               href={appUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-violet-400 hover:text-violet-300 shrink-0 p-1"
+              className="text-brand-400 hover:text-brand-300 shrink-0 p-1"
               title="Abrir enlace"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -180,7 +180,7 @@ export default function QrGeneratorPage() {
                 onClick={handleDownloadPng}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="py-3 px-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-violet-600/25 transition-all cursor-pointer"
+                className="py-3 px-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-on-brand font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg shadow-brand-600/25 transition-all cursor-pointer"
               >
                 <Download className="w-4 h-4" />
                 <span>Descargar PNG</span>

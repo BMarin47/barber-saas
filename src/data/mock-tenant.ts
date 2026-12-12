@@ -15,6 +15,7 @@ export const mockTenant: TenantInfo = {
   currency: 'ARS',
   rating: 4.96,
   reviewCount: 382,
+  openingHours: 'Lun a Sáb: 09:00 - 21:00 hs',
 }
 
 export const mockServices: ServiceItem[] = [

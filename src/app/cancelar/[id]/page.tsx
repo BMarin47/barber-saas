@@ -93,14 +93,14 @@ export default function CancelarTurnoPage({ params }: PageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-black text-zinc-100 flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
+    <main className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden">
       {/* Background ambient lighting */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-gradient-to-b from-rose-600/10 via-violet-600/5 to-transparent blur-[120px] pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-gradient-to-b from-rose-600/10 via-brand-600/5 to-transparent blur-[120px] pointer-events-none" />
 
       {/* Brand Header */}
       <div className="mb-8 text-center">
         <Link href="/" className="inline-flex items-center gap-2.5 text-zinc-300 hover:text-white transition-colors">
-          <div className="w-9 h-9 rounded-xl bg-violet-600 flex items-center justify-center shadow-lg shadow-violet-600/30">
+          <div className="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center shadow-lg shadow-brand-600/30">
             <Scissors className="w-4 h-4 text-white" />
           </div>
           <span className="font-bold text-lg tracking-tight">BarberSaaS</span>
@@ -111,7 +111,7 @@ export default function CancelarTurnoPage({ params }: PageProps) {
         <div className="rounded-3xl bg-zinc-900/40 border border-white/[0.08] p-6 sm:p-8 backdrop-blur-2xl shadow-2xl relative">
           {loading ? (
             <div className="py-12 flex flex-col items-center justify-center gap-3">
-              <Loader2 className="w-8 h-8 text-violet-400 animate-spin" />
+              <Loader2 className="w-8 h-8 text-brand-400 animate-spin" />
               <p className="text-sm text-zinc-400">Buscando información de tu turno...</p>
             </div>
           ) : error && !booking ? (
@@ -171,7 +171,7 @@ export default function CancelarTurnoPage({ params }: PageProps) {
               <div className="pt-2">
                 <Link
                   href="/"
-                  className="w-full py-3.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-all shadow-lg shadow-violet-600/25"
+                  className="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-on-brand font-bold text-sm inline-flex items-center justify-center gap-2 transition-all shadow-lg shadow-brand-600/25"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>Reservar un nuevo turno</span>
@@ -194,25 +194,25 @@ export default function CancelarTurnoPage({ params }: PageProps) {
               {booking && (
                 <div className="rounded-2xl bg-zinc-950/60 border border-white/[0.06] p-4 space-y-3 text-sm">
                   <div className="flex items-center gap-3">
-                    <User className="w-4 h-4 text-violet-400" />
+                    <User className="w-4 h-4 text-brand-400" />
                     <div>
-                      <span className="text-[10px] uppercase font-semibold text-zinc-500 block">Cliente</span>
+                      <span className="text-xs uppercase font-semibold text-zinc-400 block">Cliente</span>
                       <strong className="text-zinc-200">{booking.clientName}</strong>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3 pt-2 border-t border-white/[0.04]">
-                    <Scissors className="w-4 h-4 text-violet-400" />
+                    <Scissors className="w-4 h-4 text-brand-400" />
                     <div>
-                      <span className="text-[10px] uppercase font-semibold text-zinc-500 block">Servicio</span>
+                      <span className="text-xs uppercase font-semibold text-zinc-400 block">Servicio</span>
                       <strong className="text-zinc-200">{booking.serviceName}</strong>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3 pt-2 border-t border-white/[0.04]">
-                    <Clock className="w-4 h-4 text-violet-400" />
+                    <Clock className="w-4 h-4 text-brand-400" />
                     <div>
-                      <span className="text-[10px] uppercase font-semibold text-zinc-500 block">Fecha & Horario</span>
+                      <span className="text-xs uppercase font-semibold text-zinc-400 block">Fecha & Horario</span>
                       <strong className="text-zinc-200">{booking.date} a las {booking.time} hs</strong>
                     </div>
                   </div>

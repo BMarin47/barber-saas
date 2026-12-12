@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Fraunces } from 'next/font/google'
 import './globals.css'
 import { ServiceWorkerRegister } from '@/components/pwa/ServiceWorkerRegister'
 
@@ -13,17 +13,21 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
+const display = Fraunces({
+  variable: '--font-display',
+  subsets: ['latin'],
+  display: 'swap',
+})
+
 export const viewport: Viewport = {
-  themeColor: '#09090b',
+  themeColor: '#14110e',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 }
 
 export const metadata: Metadata = {
-  title: 'Barber App | Sistema de Reservas Minimalista & Moderno',
-  description: 'Plataforma SaaS de reservas online para Barberías y Salones de Peluquería.',
+  title: 'Reservá tu turno online',
+  description: 'Elegí tu servicio, el día y el horario, y reservá tu turno en segundos.',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -44,10 +48,10 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${geistSans.variable} ${geistMono.variable} ${display.variable} h-full antialiased dark`}
     >
       <head>
-        <meta name="theme-color" content="#09090b" />
+        <meta name="theme-color" content="#14110e" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -56,7 +60,7 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/icons/icon-192x192.png" />
       </head>
-      <body className="min-h-full bg-zinc-950 text-zinc-100 flex flex-col selection:bg-violet-600 selection:text-white">
+      <body className="min-h-full bg-zinc-950 text-zinc-100 flex flex-col selection:bg-brand-600 selection:text-on-brand">
         <ServiceWorkerRegister />
         {children}
       </body>

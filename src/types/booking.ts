@@ -11,8 +11,11 @@ export interface TenantInfo {
   coverUrl?: string | null
   primaryColor: string
   currency: string
+  /** Calificación y reseñas: sólo se muestran si el negocio las tiene cargadas. */
   rating?: number
   reviewCount?: number
+  /** Horario de atención en texto libre, ej. "Lun a Sáb: 09:00 - 21:00 hs". Opcional. */
+  openingHours?: string | null
 }
 
 export interface ServiceItem {

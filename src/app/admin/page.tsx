@@ -220,9 +220,9 @@ export default function AdminDashboardPage() {
   // ==========================================
   if (verifyingSession) {
     return (
-      <main className="min-h-screen bg-black text-zinc-100 flex items-center justify-center">
+      <main className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <RefreshCw className="w-7 h-7 text-violet-500 animate-spin" />
+          <RefreshCw className="w-7 h-7 text-brand-500 animate-spin" />
           <p className="text-xs text-zinc-400">Verificando credenciales de administrador...</p>
         </div>
       </main>
@@ -234,14 +234,14 @@ export default function AdminDashboardPage() {
   // ==========================================
   if (!isAuthenticated) {
     return (
-      <main className="min-h-screen bg-black text-zinc-100 flex flex-col items-center justify-center px-4 relative overflow-hidden">
+      <main className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center px-4 relative overflow-hidden">
         {/* Ambient Glow */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-to-b from-violet-600/15 to-transparent blur-[120px] pointer-events-none" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-gradient-to-b from-brand-600/15 to-transparent blur-[120px] pointer-events-none" />
 
         <div className="w-full max-w-sm">
           <div className="rounded-3xl bg-zinc-900/50 border border-white/[0.08] p-8 backdrop-blur-2xl shadow-2xl relative space-y-6">
             <div className="text-center space-y-2">
-              <div className="w-12 h-12 rounded-2xl bg-violet-600/20 border border-violet-500/30 text-violet-400 flex items-center justify-center mx-auto shadow-inner">
+              <div className="w-12 h-12 rounded-2xl bg-brand-600/20 border border-brand-500/30 text-brand-400 flex items-center justify-center mx-auto shadow-inner">
                 <Lock className="w-6 h-6" />
               </div>
               <h1 className="text-xl font-bold text-white tracking-tight">
@@ -264,7 +264,7 @@ export default function AdminDashboardPage() {
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
                     placeholder="Contraseña de administrador"
-                    className="w-full px-4 py-3 rounded-2xl bg-zinc-950/70 border border-white/[0.08] focus:border-violet-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30 transition-all"
+                    className="w-full px-4 py-3 rounded-2xl bg-zinc-950/70 border border-white/[0.08] focus:border-brand-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition-all"
                   />
                 </div>
                 {authError && (
@@ -280,7 +280,7 @@ export default function AdminDashboardPage() {
                 disabled={authLoading}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full py-3.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-violet-600/30 transition-all cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-500 text-on-brand font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-brand-600/30 transition-all cursor-pointer disabled:opacity-50"
               >
                 {authLoading ? (
                   <span>Verificando...</span>
@@ -295,7 +295,7 @@ export default function AdminDashboardPage() {
               <div className="pt-2 text-center">
                 <Link
                   href="/"
-                  className="text-xs text-zinc-500 hover:text-zinc-300 transition-colors"
+                  className="text-xs text-zinc-400 hover:text-zinc-300 transition-colors"
                 >
                   ← Volver a la App Principal
                 </Link>
@@ -311,25 +311,25 @@ export default function AdminDashboardPage() {
   // DASHBOARD PRINCIPAL TECH MINIMALIST
   // ==========================================
   return (
-    <main className="min-h-screen bg-black text-zinc-100 flex flex-col relative overflow-x-hidden">
+    <main className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col relative overflow-x-hidden">
       {/* Background Ambient Glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[350px] bg-gradient-to-b from-violet-600/10 via-indigo-600/5 to-transparent blur-[140px] pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[350px] bg-gradient-to-b from-brand-600/10 via-transparent to-transparent blur-[140px] pointer-events-none" />
 
       {/* Top Navbar */}
-      <nav className="border-b border-white/[0.08] bg-black/70 backdrop-blur-xl sticky top-0 z-50">
+      <nav className="border-b border-white/[0.08] bg-zinc-950/70 backdrop-blur-xl sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-violet-600 flex items-center justify-center shadow-md shadow-violet-600/20">
+            <div className="w-8 h-8 rounded-xl bg-brand-600 flex items-center justify-center shadow-md shadow-brand-600/20">
               <Scissors className="w-4 h-4 text-white" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-bold text-sm tracking-tight text-white">BarberSaaS</span>
-                <span className="text-[10px] font-semibold text-violet-400 px-2 py-0.5 rounded-full bg-violet-500/10 border border-violet-500/20">
+                <span className="text-xs font-semibold text-brand-400 px-2 py-0.5 rounded-full bg-brand-500/10 border border-brand-500/20">
                   Panel Admin
                 </span>
               </div>
-              <p className="text-[10px] text-zinc-400">The Golden Blade Barber Club</p>
+              <p className="text-xs text-zinc-400">The Golden Blade Barber Club</p>
             </div>
           </div>
 
@@ -338,7 +338,7 @@ export default function AdminDashboardPage() {
               href="/qr"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/60 border border-white/[0.08] text-xs font-semibold text-zinc-300 hover:text-white hover:border-zinc-700 transition-colors"
             >
-              <QrCode className="w-3.5 h-3.5 text-violet-400" />
+              <QrCode className="w-3.5 h-3.5 text-brand-400" />
               <span className="hidden sm:inline">Generar QR</span>
             </Link>
 
@@ -384,7 +384,7 @@ export default function AdminDashboardPage() {
               disabled={loading}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-900/80 border border-white/[0.08] text-xs font-semibold text-zinc-300 hover:text-white hover:border-zinc-700 transition-all cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-violet-400' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-brand-400' : ''}`} />
               <span>Actualizar</span>
             </button>
           </div>
@@ -395,10 +395,10 @@ export default function AdminDashboardPage() {
           <div className="rounded-2xl bg-zinc-900/40 border border-white/[0.08] p-4 backdrop-blur-xl">
             <div className="flex items-center justify-between text-zinc-400 mb-1">
               <span className="text-xs font-medium">Turnos de Hoy</span>
-              <CalendarDays className="w-4 h-4 text-violet-400" />
+              <CalendarDays className="w-4 h-4 text-brand-400" />
             </div>
             <div className="text-2xl font-black text-white">{stats.todayCount}</div>
-            <span className="text-[11px] text-zinc-500">Agendados para hoy</span>
+            <span className="text-xs text-zinc-400">Agendados para hoy</span>
           </div>
 
           <div className="rounded-2xl bg-zinc-900/40 border border-white/[0.08] p-4 backdrop-blur-xl">
@@ -409,7 +409,7 @@ export default function AdminDashboardPage() {
             <div className="text-2xl font-black text-white">
               ${stats.todayRevenue.toLocaleString('es-AR')}
             </div>
-            <span className="text-[11px] text-emerald-400/80">Turnos confirmados</span>
+            <span className="text-xs text-emerald-400/80">Turnos confirmados</span>
           </div>
 
           <div className="rounded-2xl bg-zinc-900/40 border border-white/[0.08] p-4 backdrop-blur-xl">
@@ -418,7 +418,7 @@ export default function AdminDashboardPage() {
               <Clock className="w-4 h-4 text-blue-400" />
             </div>
             <div className="text-2xl font-black text-white">{stats.totalCount}</div>
-            <span className="text-[11px] text-zinc-500">Historial completo</span>
+            <span className="text-xs text-zinc-400">Historial completo</span>
           </div>
 
           <div className="rounded-2xl bg-zinc-900/40 border border-white/[0.08] p-4 backdrop-blur-xl">
@@ -427,7 +427,7 @@ export default function AdminDashboardPage() {
               <XCircle className="w-4 h-4 text-rose-400" />
             </div>
             <div className="text-2xl font-black text-white">{stats.cancelledCount}</div>
-            <span className="text-[11px] text-rose-400/80">Horarios liberados</span>
+            <span className="text-xs text-rose-400/80">Horarios liberados</span>
           </div>
         </div>
 
@@ -440,7 +440,7 @@ export default function AdminDashboardPage() {
               onClick={() => setActiveTab('today')}
               className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'today'
-                  ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
+                  ? 'bg-brand-600 text-on-brand shadow-md shadow-brand-600/30'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -451,7 +451,7 @@ export default function AdminDashboardPage() {
               onClick={() => setActiveTab('upcoming')}
               className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'upcoming'
-                  ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
+                  ? 'bg-brand-600 text-on-brand shadow-md shadow-brand-600/30'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -462,7 +462,7 @@ export default function AdminDashboardPage() {
               onClick={() => setActiveTab('all')}
               className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'all'
-                  ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
+                  ? 'bg-brand-600 text-on-brand shadow-md shadow-brand-600/30'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -473,7 +473,7 @@ export default function AdminDashboardPage() {
               onClick={() => setActiveTab('cancelled')}
               className={`px-3.5 py-1.5 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'cancelled'
-                  ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
+                  ? 'bg-brand-600 text-on-brand shadow-md shadow-brand-600/30'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -488,9 +488,9 @@ export default function AdminDashboardPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar cliente, teléfono o servicio..."
-              className="w-full px-3.5 py-2 pl-9 rounded-xl bg-zinc-900/60 border border-white/[0.08] focus:border-violet-500 text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-violet-500 transition-all"
+              className="w-full px-3.5 py-2 pl-9 rounded-xl bg-zinc-900/60 border border-white/[0.08] focus:border-brand-500 text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-brand-500 transition-all"
             />
-            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-2.5" />
           </div>
         </div>
 
@@ -498,12 +498,12 @@ export default function AdminDashboardPage() {
         <div className="rounded-3xl bg-zinc-900/30 border border-white/[0.08] overflow-hidden backdrop-blur-xl shadow-xl">
           {loading ? (
             <div className="py-16 text-center text-zinc-400 space-y-2">
-              <RefreshCw className="w-6 h-6 animate-spin mx-auto text-violet-400" />
+              <RefreshCw className="w-6 h-6 animate-spin mx-auto text-brand-400" />
               <p className="text-xs">Cargando agenda de turnos...</p>
             </div>
           ) : filteredBookings.length === 0 ? (
             <div className="py-16 text-center space-y-3 px-4">
-              <div className="w-12 h-12 rounded-2xl bg-zinc-800 text-zinc-500 flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-2xl bg-zinc-800 text-zinc-400 flex items-center justify-center mx-auto">
                 <Calendar className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-white">No hay turnos en esta vista</h3>
@@ -536,11 +536,11 @@ export default function AdminDashboardPage() {
                         className={`w-14 sm:w-16 h-14 rounded-2xl flex flex-col items-center justify-center shrink-0 border font-mono ${
                           isCancelled
                             ? 'bg-rose-500/10 border-rose-500/20 text-rose-400'
-                            : 'bg-violet-600/15 border-violet-500/30 text-violet-300'
+                            : 'bg-brand-600/15 border-brand-500/30 text-brand-300'
                         }`}
                       >
                         <span className="text-xs sm:text-sm font-black">{b.time}</span>
-                        <span className="text-[10px] text-zinc-400 font-sans">hs</span>
+                        <span className="text-xs text-zinc-400 font-sans">hs</span>
                       </div>
 
                       {/* Info */}
@@ -552,32 +552,32 @@ export default function AdminDashboardPage() {
 
                           {/* Status Badge */}
                           {isCancelled ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
                               <XCircle className="w-3 h-3" /> Cancelado
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                               <CheckCircle2 className="w-3 h-3" /> Confirmado
                             </span>
                           )}
 
                           {/* Payment Status Badge */}
                           {isPaid ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                               <Check className="w-3 h-3" /> Pagado Online (MP)
                             </span>
                           ) : b.paymentMethod === 'Mercado Pago' ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                               <CreditCard className="w-3 h-3" /> MP Pendiente
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-800 text-zinc-400 border border-white/5">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-zinc-800 text-zinc-400 border border-white/5">
                               <Banknote className="w-3 h-3" /> Pago en Local
                             </span>
                           )}
 
                           {b.date !== todayStr && (
-                            <span className="text-[11px] font-mono text-zinc-400 bg-white/[0.04] px-2 py-0.5 rounded-md">
+                            <span className="text-xs font-mono text-zinc-400 bg-white/[0.04] px-2 py-0.5 rounded-md">
                               📅 {b.date}
                             </span>
                           )}
@@ -598,7 +598,7 @@ export default function AdminDashboardPage() {
                         </div>
 
                         {b.clientNotes && (
-                          <p className="text-[11px] text-zinc-500 italic">
+                          <p className="text-xs text-zinc-400 italic">
                             💬 &ldquo;{b.clientNotes}&rdquo;
                           </p>
                         )}

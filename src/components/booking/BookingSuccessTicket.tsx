@@ -114,14 +114,14 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
       </div>
 
       {/* Tech Minimalist Ticket Voucher */}
-      <div className="relative rounded-3xl bg-zinc-900/40 border border-white/[0.08] p-6 md:p-8 backdrop-blur-2xl shadow-[0_0_35px_rgba(139,92,246,0.1)] overflow-hidden">
+      <div className="relative rounded-3xl bg-zinc-900/40 border border-white/[0.08] p-6 md:p-8 backdrop-blur-2xl shadow-[0_0_35px_color-mix(in_oklab,var(--brand)_10%,transparent)] overflow-hidden">
         {/* Glow corner */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-violet-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-0 right-0 w-48 h-48 bg-brand-600/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Ticket Header */}
         <div className="flex items-center justify-between border-b border-white/[0.06] pb-5">
           <div>
-            <div className="flex items-center gap-1.5 text-violet-400 text-xs font-semibold uppercase tracking-wider mb-1">
+            <div className="flex items-center gap-1.5 text-brand-400 text-xs font-semibold uppercase tracking-wider mb-1">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Pase Oficial de Turno</span>
             </div>
@@ -129,8 +129,8 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
           </div>
 
           <div className="text-right">
-            <span className="text-[11px] text-zinc-500 block uppercase font-mono">Código</span>
-            <span className="text-sm md:text-base font-mono font-extrabold text-violet-400">
+            <span className="text-xs text-zinc-400 block uppercase font-mono">Código</span>
+            <span className="text-sm md:text-base font-mono font-extrabold text-brand-400">
               #{bookingCode}
             </span>
           </div>
@@ -139,33 +139,33 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
         {/* Ticket Body / Cutout Simulation */}
         <div className="py-6 space-y-4">
           <div>
-            <span className="text-xs text-zinc-500 block uppercase">Servicio</span>
+            <span className="text-xs text-zinc-400 block uppercase">Servicio</span>
             <p className="text-sm md:text-base font-bold text-zinc-100 flex items-center gap-1.5 mt-0.5">
-              <Scissors className="w-4 h-4 text-violet-400 shrink-0" />
+              <Scissors className="w-4 h-4 text-brand-400 shrink-0" />
               <span className="truncate">{service.name}</span>
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4 pt-2">
             <div>
-              <span className="text-xs text-zinc-500 block uppercase">Fecha</span>
+              <span className="text-xs text-zinc-400 block uppercase">Fecha</span>
               <p className="text-sm font-semibold text-zinc-200 capitalize flex items-center gap-1.5 mt-0.5">
-                <Calendar className="w-4 h-4 text-violet-400 shrink-0" />
+                <Calendar className="w-4 h-4 text-brand-400 shrink-0" />
                 <span>{formattedDate}</span>
               </p>
             </div>
 
             <div>
-              <span className="text-xs text-zinc-500 block uppercase">Hora</span>
-              <p className="text-sm font-semibold text-violet-400 flex items-center gap-1.5 mt-0.5">
-                <Clock className="w-4 h-4 text-violet-400 shrink-0" />
+              <span className="text-xs text-zinc-400 block uppercase">Hora</span>
+              <p className="text-sm font-semibold text-brand-400 flex items-center gap-1.5 mt-0.5">
+                <Clock className="w-4 h-4 text-brand-400 shrink-0" />
                 <span>{time} hs ({service.duration} min)</span>
               </p>
             </div>
           </div>
 
           <div className="pt-2 border-t border-white/[0.06]">
-            <span className="text-xs text-zinc-500 block uppercase">Cliente</span>
+            <span className="text-xs text-zinc-400 block uppercase">Cliente</span>
             <p className="text-sm font-bold text-zinc-200">{client.name}</p>
             <p className="text-xs text-zinc-400">
               {client.phone ? (client.phone.startsWith('+') ? client.phone : `+54 9 ${client.phone}`) : ''} {client.email ? `• ${client.email}` : ''}
@@ -174,9 +174,9 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
 
           {tenant.address && (
             <div className="pt-2">
-              <span className="text-xs text-zinc-500 block uppercase">Dirección</span>
+              <span className="text-xs text-zinc-400 block uppercase">Dirección</span>
               <p className="text-xs text-zinc-300 flex items-center gap-1.5 mt-0.5">
-                <MapPin className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-brand-400 shrink-0" />
                 <span>{tenant.address}</span>
               </p>
             </div>
@@ -184,12 +184,12 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
 
           {paymentMethod && (
             <div className="pt-2">
-              <span className="text-xs text-zinc-500 block uppercase">Medio de Pago</span>
+              <span className="text-xs text-zinc-400 block uppercase">Medio de Pago</span>
               <p className="text-xs text-zinc-300 flex items-center gap-1.5 mt-0.5">
                 {paymentMethod === 'Mercado Pago' ? (
-                  <CreditCard className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                  <CreditCard className="w-3.5 h-3.5 text-brand-400 shrink-0" />
                 ) : (
-                  <Banknote className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+                  <Banknote className="w-3.5 h-3.5 text-brand-400 shrink-0" />
                 )}
                 <span>{paymentMethod}</span>
               </p>
@@ -207,8 +207,8 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
         {/* Ticket Footer / Total */}
         <div className="pt-4 flex items-center justify-between">
           <div>
-            <span className="text-xs text-zinc-500 block uppercase">Total a abonar</span>
-            <span className="text-2xl font-black text-violet-400 tracking-tight">
+            <span className="text-xs text-zinc-400 block uppercase">Total a abonar</span>
+            <span className="text-2xl font-black text-brand-400 tracking-tight">
               {formatPrice(total)}
             </span>
           </div>
@@ -221,7 +221,7 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
                 rel="noreferrer"
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-all shadow-md shadow-violet-600/30"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-on-brand text-xs font-bold transition-all shadow-md shadow-brand-600/30"
               >
                 <CreditCard className="w-4 h-4" />
                 <span>Pagar Online</span>
@@ -259,9 +259,9 @@ export const BookingSuccessTicket: React.FC<BookingSuccessTicketProps> = ({
           onClick={onReset}
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.97 }}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900/60 border border-white/[0.08] hover:border-violet-500/50 text-zinc-300 hover:text-zinc-100 text-xs font-semibold transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-zinc-900/60 border border-white/[0.08] hover:border-brand-500/50 text-zinc-300 hover:text-zinc-100 text-xs font-semibold transition-all cursor-pointer"
         >
-          <RotateCcw className="w-3.5 h-3.5 text-violet-400" />
+          <RotateCcw className="w-3.5 h-3.5 text-brand-400" />
           <span>Realizar otra reserva</span>
         </motion.button>
       </div>

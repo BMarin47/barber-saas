@@ -8,9 +8,9 @@ import { mockTenant } from '@/data/mock-tenant'
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-black text-zinc-100 relative overflow-hidden flex flex-col items-center justify-center px-4 py-10">
+    <main className="min-h-screen bg-zinc-950 text-zinc-100 relative overflow-hidden flex flex-col items-center justify-center px-4 py-10">
       {/* Ambient Violet Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[420px] bg-gradient-to-b from-violet-600/15 via-indigo-600/10 to-transparent blur-[130px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[420px] bg-gradient-to-b from-brand-600/15 via-transparent to-transparent blur-[130px] pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
         {/* Card */}
@@ -18,14 +18,14 @@ export default function LoginPage() {
           {/* Logo & Badge */}
           <div className="flex flex-col items-center space-y-3">
             <div className="relative">
-              <div className="w-16 h-16 rounded-2xl bg-violet-600/20 border border-violet-500/30 flex items-center justify-center shadow-lg shadow-violet-600/20">
-                <Scissors className="w-8 h-8 text-violet-400" />
+              <div className="w-16 h-16 rounded-2xl bg-brand-600/20 border border-brand-500/30 flex items-center justify-center shadow-lg shadow-brand-600/20">
+                <Scissors className="w-8 h-8 text-brand-400" />
               </div>
               <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-zinc-950 rounded-full" />
             </div>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/10 text-violet-300 border border-violet-500/20">
-              <Sparkles className="w-3 h-3 text-violet-400" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-300 border border-brand-500/20">
+              <Sparkles className="w-3 h-3 text-brand-400" />
               <span>Acceso Exclusivo Clientes</span>
             </div>
 
@@ -41,7 +41,7 @@ export default function LoginPage() {
             <div className="inline-flex items-center gap-1.5 text-xs text-zinc-300 bg-white/[0.03] border border-white/[0.06] px-3 py-1 rounded-full">
               <Star className="w-3.5 h-3.5 fill-emerald-400 text-emerald-400" />
               <span className="font-bold text-white">{mockTenant.rating || '4.95'}</span>
-              <span className="text-zinc-500">• {mockTenant.address}</span>
+              <span className="text-zinc-400">• {mockTenant.address}</span>
             </div>
           </div>
 
@@ -51,13 +51,13 @@ export default function LoginPage() {
           {/* Google Sign-In CTA */}
           <div className="space-y-3">
             <GoogleSignInButton variant="login" />
-            <p className="text-[11px] text-zinc-500 leading-relaxed">
+            <p className="text-xs text-zinc-400 leading-relaxed">
               Completaremos automáticamente tu nombre y correo electrónico para agilizar tu reserva.
             </p>
             <div className="pt-1">
               <Link
                 href="/"
-                className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-violet-300 hover:text-white transition-colors py-1.5 px-3 rounded-xl hover:bg-white/[0.04]"
+                className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-brand-300 hover:text-white transition-colors py-1.5 px-3 rounded-xl hover:bg-white/[0.04]"
               >
                 <span>Continuar al turnero sin iniciar sesión</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -66,8 +66,8 @@ export default function LoginPage() {
           </div>
 
           {/* Security footer inside card */}
-          <div className="pt-2 flex items-center justify-center gap-1.5 text-[11px] text-zinc-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+          <div className="pt-2 flex items-center justify-center gap-1.5 text-xs text-zinc-400">
+            <ShieldCheck className="w-3.5 h-3.5 text-brand-400 shrink-0" />
             <span>Autenticación segura con Google & Supabase</span>
           </div>
         </div>

@@ -217,7 +217,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
         <div>
           <h2 className="text-xl md:text-2xl font-bold text-white flex items-center gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-violet-400" />
+            <CheckCircle2 className="w-5 h-5 text-brand-400" />
             <span>Confirmación de Turno</span>
           </h2>
           <p className="text-sm text-zinc-400 mt-1">
@@ -247,7 +247,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
                 Resumen de tu Turno
               </span>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-violet-500/10 text-violet-300 border border-violet-500/20">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase bg-brand-500/10 text-brand-300 border border-brand-500/20">
                 Por Confirmar
               </span>
             </div>
@@ -256,11 +256,11 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
             <div className="space-y-4">
               <div>
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
-                    <Scissors className="w-5 h-5 text-violet-400" />
+                  <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center shrink-0">
+                    <Scissors className="w-5 h-5 text-brand-400" />
                   </div>
                   <div>
-                    <span className="text-[10px] text-zinc-500 block uppercase font-medium">Servicio</span>
+                    <span className="text-xs text-zinc-400 block uppercase font-medium">Servicio</span>
                     <h3 className="text-base font-bold text-white">{service.name}</h3>
                     <div className="flex items-center gap-1.5 text-xs text-zinc-400 mt-0.5">
                       <Clock className="w-3.5 h-3.5 text-zinc-400" />
@@ -273,24 +273,24 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
 
               {/* Date & Time */}
               <div className="flex items-start gap-3 pt-3 border-t border-white/[0.06]">
-                <div className="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
-                  <Calendar className="w-5 h-5 text-violet-400" />
+                <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center shrink-0">
+                  <Calendar className="w-5 h-5 text-brand-400" />
                 </div>
                 <div>
-                  <span className="text-[10px] text-zinc-500 block uppercase font-medium">Día y Horario</span>
+                  <span className="text-xs text-zinc-400 block uppercase font-medium">Día y Horario</span>
                   <p className="text-sm font-bold text-white capitalize">{formattedDate}</p>
-                  <p className="text-xs font-semibold text-violet-400 mt-0.5">{time} hs</p>
+                  <p className="text-xs font-semibold text-brand-400 mt-0.5">{time} hs</p>
                 </div>
               </div>
 
               {/* Location */}
               {tenant.address && (
                 <div className="flex items-start gap-3 pt-3 border-t border-white/[0.06]">
-                  <div className="w-10 h-10 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center shrink-0">
-                    <MapPin className="w-5 h-5 text-violet-400" />
+                  <div className="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center shrink-0">
+                    <MapPin className="w-5 h-5 text-brand-400" />
                   </div>
                   <div>
-                    <span className="text-[10px] text-zinc-500 block uppercase font-medium">Ubicación</span>
+                    <span className="text-xs text-zinc-400 block uppercase font-medium">Ubicación</span>
                     <p className="text-xs text-zinc-300 font-medium">{tenant.address}</p>
                   </div>
                 </div>
@@ -300,7 +300,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
               <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between">
                 <div>
                   <span className="text-xs text-zinc-400 block">Total a pagar:</span>
-                  <span className="text-[11px] text-emerald-400 font-medium">
+                  <span className="text-xs text-emerald-400 font-medium">
                     {paymentMethod === PAYMENT_METHOD_MP ? 'Pago online con tarjeta o Mercado Pago' : 'En el local al finalizar'}
                   </span>
                 </div>
@@ -314,7 +314,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
           </div>
 
           <div className="flex items-center gap-2 p-3.5 rounded-2xl bg-zinc-900/30 border border-white/[0.06] text-xs text-zinc-400">
-            <Shield className="w-4 h-4 text-violet-400 shrink-0" />
+            <Shield className="w-4 h-4 text-brand-400 shrink-0" />
             <span>Cancelación gratuita avisando con 2 horas de anticipación.</span>
           </div>
         </div>
@@ -324,11 +324,11 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
           <div className="rounded-3xl bg-zinc-900/30 border border-white/[0.08] p-6 md:p-7 backdrop-blur-xl">
             <div className="flex items-center justify-between gap-2 mb-1">
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <User className="w-5 h-5 text-violet-400" />
+                <User className="w-5 h-5 text-brand-400" />
                 <span>Tus Datos de Contacto</span>
               </h3>
               {hasAutofilledData && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.15)]">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full shadow-[0_0_10px_rgba(16,185,129,0.15)]">
                   ⚡ Memoria inteligente
                 </span>
               )}
@@ -345,7 +345,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
               {/* Name */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                  Nombre y Apellido <span className="text-violet-400">*</span>
+                  Nombre y Apellido <span className="text-brand-400">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -354,11 +354,11 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                     value={client.name}
                     onChange={(e) => onChangeClient('name', e.target.value)}
                     placeholder="Ej. Lucas González"
-                    className={`w-full px-4 py-3 pl-11 rounded-2xl bg-zinc-950/60 border text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30 transition-all ${
-                      errors.name ? 'border-rose-500' : 'border-white/[0.08] focus:border-violet-500'
+                    className={`w-full px-4 py-3 pl-11 rounded-2xl bg-zinc-950/60 border text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition-all ${
+                      errors.name ? 'border-rose-500' : 'border-white/[0.08] focus:border-brand-500'
                     }`}
                   />
-                  <User className="w-4 h-4 text-zinc-500 absolute left-4 top-3.5" />
+                  <User className="w-4 h-4 text-zinc-400 absolute left-4 top-3.5" />
                 </div>
                 {errors.name && (
                   <p className="text-xs text-rose-400 mt-1">{errors.name}</p>
@@ -368,13 +368,13 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
               {/* Phone / WhatsApp */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                  Teléfono / WhatsApp <span className="text-violet-400">*</span>
+                  Teléfono / WhatsApp <span className="text-brand-400">*</span>
                 </label>
                 <div
-                  className={`flex items-stretch rounded-2xl bg-zinc-950/60 border transition-all overflow-hidden focus-within:ring-2 focus-within:ring-violet-500/30 ${
+                  className={`flex items-stretch rounded-2xl bg-zinc-950/60 border transition-all overflow-hidden focus-within:ring-2 focus-within:ring-brand-500/30 ${
                     errors.phone
                       ? 'border-rose-500'
-                      : 'border-white/[0.08] focus-within:border-violet-500'
+                      : 'border-white/[0.08] focus-within:border-brand-500'
                   }`}
                 >
                   {/* Prefijo fijo no editable */}
@@ -395,7 +395,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                 {errors.phone ? (
                   <p className="text-xs text-rose-400 mt-1">{errors.phone}</p>
                 ) : (
-                  <p className="text-[11px] text-zinc-500 mt-1">
+                  <p className="text-xs text-zinc-400 mt-1">
                     Ingresa tu código de área y número (el prefijo +54 9 ya está incluido)
                   </p>
                 )}
@@ -404,7 +404,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
               {/* Email */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                  Correo Electrónico <span className="text-zinc-500">(Opcional)</span>
+                  Correo Electrónico <span className="text-zinc-400">(Opcional)</span>
                 </label>
                 <div className="relative">
                   <input
@@ -412,16 +412,16 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                     value={client.email}
                     onChange={(e) => onChangeClient('email', e.target.value)}
                     placeholder="ejemplo@correo.com"
-                    className="w-full px-4 py-3 pl-11 rounded-2xl bg-zinc-950/60 border border-white/[0.08] focus:border-violet-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30 transition-all"
+                    className="w-full px-4 py-3 pl-11 rounded-2xl bg-zinc-950/60 border border-white/[0.08] focus:border-brand-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition-all"
                   />
-                  <Mail className="w-4 h-4 text-zinc-500 absolute left-4 top-3.5" />
+                  <Mail className="w-4 h-4 text-zinc-400 absolute left-4 top-3.5" />
                 </div>
               </div>
 
               {/* Notes */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                  Comentarios o Pedidos Especiales <span className="text-zinc-500">(Opcional)</span>
+                  Comentarios o Pedidos Especiales <span className="text-zinc-400">(Opcional)</span>
                 </label>
                 <div className="relative">
                   <textarea
@@ -429,16 +429,16 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                     value={client.notes}
                     onChange={(e) => onChangeClient('notes', e.target.value)}
                     placeholder="Ej. Prefiero degradé bajo y toalla tibia..."
-                    className="w-full px-4 py-3 pl-11 rounded-2xl bg-zinc-950/60 border border-white/[0.08] focus:border-violet-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30 transition-all resize-none"
+                    className="w-full px-4 py-3 pl-11 rounded-2xl bg-zinc-950/60 border border-white/[0.08] focus:border-brand-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 transition-all resize-none"
                   />
-                  <FileText className="w-4 h-4 text-zinc-500 absolute left-4 top-3.5" />
+                  <FileText className="w-4 h-4 text-zinc-400 absolute left-4 top-3.5" />
                 </div>
               </div>
 
               {/* Payment Method Selector */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-2">
-                  Método de Pago <span className="text-violet-400">*</span>
+                  Método de Pago <span className="text-brand-400">*</span>
                 </label>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {/* Option 1: Efectivo o transferencia en local */}
@@ -452,14 +452,14 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                     whileTap={{ scale: 0.97 }}
                     className={`flex items-start gap-3 p-4 min-h-[64px] rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                       paymentMethod === PAYMENT_METHOD_CASH
-                        ? 'bg-violet-500/10 border-violet-500 ring-1 ring-violet-500/50 shadow-[0_0_20px_rgba(139,92,246,0.15)]'
+                        ? 'bg-brand-500/10 border-brand-500 ring-1 ring-brand-500/50 shadow-[0_0_20px_color-mix(in_oklab,var(--brand)_15%,transparent)]'
                         : 'bg-zinc-900/30 border-white/5 hover:border-white/10 hover:bg-zinc-900/50'
                     }`}
                   >
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                         paymentMethod === PAYMENT_METHOD_CASH
-                          ? 'bg-violet-500/20 text-violet-400'
+                          ? 'bg-brand-500/20 text-brand-400'
                           : 'bg-white/[0.04] text-zinc-400'
                       }`}
                     >
@@ -473,7 +473,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                         <div
                           className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                             paymentMethod === PAYMENT_METHOD_CASH
-                              ? 'border-violet-500 bg-violet-500'
+                              ? 'border-brand-500 bg-brand-500'
                               : 'border-zinc-700 bg-zinc-900'
                           }`}
                         >
@@ -500,14 +500,14 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                     whileTap={{ scale: 0.97 }}
                     className={`flex items-start gap-3 p-4 min-h-[64px] rounded-2xl border text-left transition-all duration-200 cursor-pointer ${
                       paymentMethod === PAYMENT_METHOD_MP
-                        ? 'bg-violet-500/10 border-violet-500 ring-1 ring-violet-500/50 shadow-[0_0_20px_rgba(139,92,246,0.15)]'
+                        ? 'bg-brand-500/10 border-brand-500 ring-1 ring-brand-500/50 shadow-[0_0_20px_color-mix(in_oklab,var(--brand)_15%,transparent)]'
                         : 'bg-zinc-900/30 border-white/5 hover:border-white/10 hover:bg-zinc-900/50'
                     }`}
                   >
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                         paymentMethod === PAYMENT_METHOD_MP
-                          ? 'bg-violet-500/20 text-violet-400'
+                          ? 'bg-brand-500/20 text-brand-400'
                           : 'bg-white/[0.04] text-zinc-400'
                       }`}
                     >
@@ -521,7 +521,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                         <div
                           className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 transition-colors ${
                             paymentMethod === PAYMENT_METHOD_MP
-                              ? 'border-violet-500 bg-violet-500'
+                              ? 'border-brand-500 bg-brand-500'
                               : 'border-zinc-700 bg-zinc-900'
                           }`}
                         >
@@ -559,7 +559,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
                     confirmStatus === 'success'
                       ? 'bg-emerald-500 shadow-[0_0_25px_rgba(16,185,129,0.5)] scale-[1.01]'
                       : confirmStatus === 'processing'
-                      ? 'bg-violet-600 shadow-lg shadow-violet-600/30 cursor-wait'
+                      ? 'bg-brand-600 shadow-lg shadow-brand-600/30 cursor-wait'
                       : 'bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-600/25 hover:shadow-emerald-500/35'
                   }`}
                 >

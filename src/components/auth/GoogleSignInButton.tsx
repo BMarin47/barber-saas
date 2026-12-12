@@ -325,7 +325,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
     showAccountModal && typeof document !== 'undefined'
       ? createPortal(
           <div
-            className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
+            className="fixed inset-0 z-[100] bg-zinc-950/85 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
             onClick={() => setShowAccountModal(false)}
           >
             <div
@@ -355,16 +355,16 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
 
               {savedCandidate && (
                 <div className="space-y-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400 block">
                     Cuenta guardada en este dispositivo
                   </span>
                   <button
                     type="button"
                     onClick={() => handleModalSubmit(savedCandidate)}
-                    className="w-full p-3.5 rounded-2xl bg-zinc-950/80 hover:bg-violet-600/15 border border-white/[0.08] hover:border-violet-500/40 flex items-center justify-between gap-3 transition-all cursor-pointer group"
+                    className="w-full p-3.5 rounded-2xl bg-zinc-950/80 hover:bg-brand-600/15 border border-white/[0.08] hover:border-brand-500/40 flex items-center justify-between gap-3 transition-all cursor-pointer group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-full bg-violet-600 text-white flex items-center justify-center text-sm font-bold shrink-0">
+                      <div className="w-9 h-9 rounded-full bg-brand-600 text-on-brand flex items-center justify-center text-sm font-bold shrink-0">
                         {savedCandidate.name.charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0 text-left">
@@ -372,7 +372,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
                         <p className="text-xs text-zinc-400 truncate">{savedCandidate.email}</p>
                       </div>
                     </div>
-                    <Check className="w-4 h-4 text-violet-400 shrink-0" />
+                    <Check className="w-4 h-4 text-brand-400 shrink-0" />
                   </button>
                 </div>
               )}
@@ -396,7 +396,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
                     value={modalEmail}
                     onChange={(e) => setModalEmail(e.target.value)}
                     placeholder="tucorreo@gmail.com"
-                    className="w-full px-4 py-3 rounded-2xl bg-zinc-950 border border-white/[0.1] focus:border-violet-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    className="w-full px-4 py-3 rounded-2xl bg-zinc-950 border border-white/[0.1] focus:border-brand-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                   />
                 </div>
 
@@ -411,7 +411,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
                     value={modalName}
                     onChange={(e) => setModalName(e.target.value)}
                     placeholder="Ej. Lucas González"
-                    className="w-full px-4 py-3 rounded-2xl bg-zinc-950 border border-white/[0.1] focus:border-violet-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-violet-500/30"
+                    className="w-full px-4 py-3 rounded-2xl bg-zinc-950 border border-white/[0.1] focus:border-brand-500 text-sm text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                   />
                 </div>
 
@@ -453,7 +453,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
               referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="w-5 h-5 rounded-full bg-violet-600 text-white flex items-center justify-center text-[10px] font-bold">
+            <div className="w-5 h-5 rounded-full bg-brand-600 text-on-brand flex items-center justify-center text-xs font-bold">
               {(profile.name || profile.email || 'U').charAt(0).toUpperCase()}
             </div>
           )}
@@ -529,7 +529,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
             <p className="text-xs font-bold text-emerald-300 truncate">
               Conectado como {profile.name || profile.email}
             </p>
-            <p className="text-[11px] text-zinc-400 truncate">
+            <p className="text-xs text-zinc-400 truncate">
               Tus datos (nombre y correo) se completaron automáticamente
             </p>
           </div>
@@ -538,7 +538,7 @@ export const GoogleSignInButton: React.FC<GoogleSignInButtonProps> = ({
           type="button"
           onClick={handleSignOut}
           disabled={loading}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-900/70 hover:bg-zinc-900 border border-white/[0.08] text-[11px] font-medium text-zinc-300 hover:text-white transition-colors shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-900/70 hover:bg-zinc-900 border border-white/[0.08] text-xs font-medium text-zinc-300 hover:text-white transition-colors shrink-0 cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Salir</span>

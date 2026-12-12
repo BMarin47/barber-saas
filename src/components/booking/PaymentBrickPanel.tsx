@@ -102,7 +102,7 @@ export const PaymentBrickPanel: React.FC<PaymentBrickPanelProps> = ({
       )}
 
       <div className="flex items-center gap-2 text-xs text-zinc-400">
-        <Shield className="w-4 h-4 text-violet-400 shrink-0" />
+        <Shield className="w-4 h-4 text-brand-400 shrink-0" />
         <span>Pago seguro procesado por Mercado Pago.</span>
       </div>
     </div>
