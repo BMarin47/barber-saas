@@ -11,6 +11,7 @@ import {
 import { StepServiceAndProfessional } from './StepServiceAndProfessional'
 import { StepDateTime } from './StepDateTime'
 import { StepPanel } from './StepPanel'
+import { useAvailability } from './useAvailability'
 import { StepConfirmation } from './StepConfirmation'
 import { BookingSuccessTicket } from './BookingSuccessTicket'
 import { PaymentBrickPanel } from './PaymentBrickPanel'
@@ -54,6 +55,12 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
   const [brick, setBrick] = useState<{ bookingId: string; preferenceId: string | null; amount: number } | null>(null)
   const [slotNotice, setSlotNotice] = useState<string>('')
   const [refreshKey, setRefreshKey] = useState<number>(0)
+  const availability = useAvailability(
+    tenant.id,
+    activePanel === 2 && !!selectedService && !isSuccess,
+    selectedDate,
+    refreshKey
+  )
 
   // Public Key de Mercado Pago para habilitar el Payment Brick embebido
   useEffect(() => {
@@ -351,6 +358,7 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
         setBrick({ bookingId, preferenceId, amount: data.total ?? calculateTotal(selectedService?.price || 0) })
       }
 
+      setRefreshKey((k) => k + 1)
       setConfirmedBookingCode(bookingId)
       setIsSuccess(true)
       return bookingId
@@ -520,9 +528,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
                   selectedTime={selectedTime}
                   onSelectDate={handleSelectDate}
                   onSelectTime={handleSelectTime}
-                  tenantId={tenant.id}
                   notice={slotNotice}
-                  refreshKey={refreshKey}
+                  availability={availability}
                 />
               )}
             </StepPanel>
