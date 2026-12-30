@@ -135,25 +135,59 @@ function isUniqueViolation(error: unknown): boolean {
   )
 }
 
+function isMissingTable(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { code?: string }).code === 'P2021'
+  )
+}
+
 /**
- * Reservas activas (no canceladas) de un día.
+ * Reservas activas (no canceladas) entre dos fechas, ambas incluidas.
+ * Consulta directo y sólo crea la tabla si falta, para no sumar viajes a la base en cada lectura.
  */
-async function getActiveBookingsForDate(
+async function getActiveBookings(
   tenantId: string,
-  date: string
-): Promise<Pick<BookingData, 'time'>[]> {
-  try {
-    await ensurePostgresBookingTable()
-    return await prisma.booking.findMany({
-      where: { tenantId, date, status: { not: 'CANCELLED' } },
-      select: { time: true },
+  from: string,
+  to: string
+): Promise<Pick<BookingData, 'date' | 'time'>[]> {
+  const query = () =>
+    prisma.booking.findMany({
+      where: { tenantId, date: { gte: from, lte: to }, status: { not: 'CANCELLED' } },
+      select: { date: true, time: true },
     })
+  try {
+    try {
+      return await query()
+    } catch (error) {
+      if (!isMissingTable(error)) throw error
+      await ensurePostgresBookingTable()
+      return await query()
+    }
   } catch (error) {
-    console.warn('Prisma getActiveBookingsForDate fallback a memoria:', error)
+    console.warn('Prisma getActiveBookings fallback a memoria:', error)
     return (globalThis.__memoryBookings || []).filter(
-      (b) => b.tenantId === tenantId && b.date === date && b.status !== 'CANCELLED'
+      (b) =>
+        b.tenantId === tenantId && b.date >= from && b.date <= to && b.status !== 'CANCELLED'
     )
   }
+}
+
+/**
+ * Horarios ocupados de cada día del rango, en una sola consulta.
+ */
+export async function getBookedTimesByDate(
+  tenantId: string,
+  from: string,
+  to: string
+): Promise<Record<string, string[]>> {
+  const byDate: Record<string, string[]> = {}
+  for (const { date, time } of await getActiveBookings(tenantId, from, to)) {
+    const times = (byDate[date] ??= [])
+    if (!times.includes(time)) times.push(time)
+  }
+  return byDate
 }
 
 /**
@@ -163,8 +197,7 @@ export async function getBookedTimes(
   tenantId: string,
   date: string
 ): Promise<string[]> {
-  const active = await getActiveBookingsForDate(tenantId, date)
-  return Array.from(new Set(active.map((b) => b.time)))
+  return (await getBookedTimesByDate(tenantId, date, date))[date] ?? []
 }
 
 /**
@@ -175,7 +208,7 @@ export async function createBooking(data: BookingData): Promise<BookingData> {
   const generatedId = 'bk_' + randomUUID().replace(/-/g, '').substring(0, 20)
   const tenantId = data.tenantId || 'tenant-golden-blade'
 
-  const active = await getActiveBookingsForDate(tenantId, data.date)
+  const active = await getActiveBookings(tenantId, data.date, data.date)
   if (active.some((b) => b.time === data.time)) {
     throw new SlotTakenError()
   }

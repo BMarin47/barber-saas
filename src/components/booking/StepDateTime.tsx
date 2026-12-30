@@ -14,6 +14,7 @@ import {
   Check,
 } from 'lucide-react'
 import { ServiceItem } from '@/types/booking'
+import { BOOKING_WINDOW_DAYS, type Availability } from './useAvailability'
 import {
   generateTimeSlots,
   getTimeSlotsGrouped,
@@ -32,12 +33,13 @@ interface StepDateTimeProps {
   onSelectTime: (time: string) => void
   onNext?: () => void
   onBack?: () => void
-  tenantId?: string
   /** Aviso a mostrar arriba de los horarios (ej: el turno elegido fue tomado por otro cliente). */
   notice?: string
-  /** Se incrementa para forzar una nueva consulta de disponibilidad (ej: tras un 409). */
-  refreshKey?: number
+  /** Ocupados de todos los días visibles (ver useAvailability). */
+  availability: Availability
 }
+
+const NO_BOOKED_TIMES: string[] = []
 
 interface DayOption {
   dateStr: string // YYYY-MM-DD
@@ -57,58 +59,16 @@ export const StepDateTime: React.FC<StepDateTimeProps> = ({
   selectedTime,
   onSelectDate,
   onSelectTime,
-  tenantId,
   notice,
-  refreshKey = 0,
+  availability,
 }) => {
   const carouselRef = useRef<HTMLDivElement>(null)
   const timeSlotsRef = useRef<HTMLDivElement>(null)
   const [isCalendarCollapsed, setIsCalendarCollapsed] = useState<boolean>(false)
-  // Horarios ya reservados (cupo = 1 por barbero). Se consulta al servidor y se refresca solo.
-  const [bookedTimes, setBookedTimes] = useState<string[]>([])
-  const [availabilityError, setAvailabilityError] = useState<boolean>(false)
-  // Fecha para la que ya llegó la disponibilidad (mientras tanto se muestran horarios en carga)
-  const [loadedFor, setLoadedFor] = useState<string>('')
+  // Horarios ya reservados (cupo = 1 por barbero) del día elegido
+  const bookedTimes = availability.bookedByDate[selectedDate] ?? NO_BOOKED_TIMES
+  const availabilityError = availability.error
   const reduceMotion = useReducedMotion()
-
-  useEffect(() => {
-    if (!selectedDate) return
-    let cancelled = false
-
-    const load = async () => {
-      try {
-        const qs = new URLSearchParams({
-          date: selectedDate,
-        })
-        if (tenantId) qs.set('tenantId', tenantId)
-        const res = await fetch(`/api/availability?${qs.toString()}`, { cache: 'no-store' })
-        const data = await res.json()
-        if (!cancelled && data?.success && Array.isArray(data.bookedTimes)) {
-          setBookedTimes(data.bookedTimes)
-          setAvailabilityError(false)
-          setLoadedFor(selectedDate)
-        } else if (!cancelled) {
-          setAvailabilityError(true)
-          setLoadedFor(selectedDate)
-        }
-      } catch {
-        if (!cancelled) {
-          setAvailabilityError(true)
-          setLoadedFor(selectedDate)
-        }
-      }
-    }
-
-    load()
-    const interval = setInterval(load, 15000)
-    const onFocus = () => load()
-    window.addEventListener('focus', onFocus)
-    return () => {
-      cancelled = true
-      clearInterval(interval)
-      window.removeEventListener('focus', onFocus)
-    }
-  }, [selectedDate, tenantId, refreshKey])
 
   // Auto-scroll interno al seleccionar un día válido
   const handleDaySelect = useCallback(
@@ -136,7 +96,7 @@ export const StepDateTime: React.FC<StepDateTimeProps> = ({
     const dayFormatter = new Intl.DateTimeFormat('es-AR', { weekday: 'short' })
     const monthFormatter = new Intl.DateTimeFormat('es-AR', { month: 'short' })
 
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < BOOKING_WINDOW_DAYS; i++) {
       const d = new Date(baseDate)
       d.setDate(baseDate.getDate() + i)
 
@@ -232,7 +192,7 @@ export const StepDateTime: React.FC<StepDateTimeProps> = ({
   const isToday = selectedDate === minDateArgentina
   const allTodaySlotsPassed = isToday && availableSlotsList.length === 0
 
-  const loadingSlots = !!selectedDate && loadedFor !== selectedDate
+  const loadingSlots = !!selectedDate && !availability.loaded
 
   const renderSlots = (slots: string[]) => (
     <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
