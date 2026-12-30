@@ -65,10 +65,15 @@ export async function POST(req: Request) {
 
     // 3. Guardar el ID de preferencia en la reserva
     if (result.preferenceId) {
-      await updateBookingPayment(bookingId, {
-        preferenceId: result.preferenceId,
-        paymentStatus: 'PENDING',
-      })
+      try {
+        await updateBookingPayment(bookingId, {
+          preferenceId: result.preferenceId,
+          paymentStatus: 'PENDING',
+        })
+      } catch (dbError) {
+        // El link de pago ya es válido: el webhook identifica el turno por su referencia
+        console.error(`[MP Preference] No se guardó la preferencia del turno ${bookingId}:`, dbError)
+      }
     }
 
     return NextResponse.json({

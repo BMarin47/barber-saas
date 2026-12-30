@@ -84,14 +84,19 @@ export async function POST(req: Request) {
     }
 
     // Misma regla que el webhook; el webhook queda como respaldo idempotente.
-    if (data.status === 'approved') {
-      await updateBookingPayment(bookingId, {
-        paymentStatus: 'PAID',
-        paymentId: String(data.id),
-        status: 'CONFIRMED',
-      })
-    } else if (data.status === 'in_process' || data.status === 'pending') {
-      await updateBookingPayment(bookingId, { paymentStatus: 'PENDING', paymentId: String(data.id) })
+    // El cobro ya se hizo: si falla la base no se informa error, para que el cliente no pague dos veces.
+    try {
+      if (data.status === 'approved') {
+        await updateBookingPayment(bookingId, {
+          paymentStatus: 'PAID',
+          paymentId: String(data.id),
+          status: 'CONFIRMED',
+        })
+      } else if (data.status === 'in_process' || data.status === 'pending') {
+        await updateBookingPayment(bookingId, { paymentStatus: 'PENDING', paymentId: String(data.id) })
+      }
+    } catch (dbError) {
+      console.error(`[MP Process] Pago ${data.id} (${data.status}) sin registrar en el turno ${bookingId}:`, dbError)
     }
     // Si fue rechazado no se cancela la reserva: el cliente puede reintentar con otra tarjeta.
 
