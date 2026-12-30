@@ -1,7 +1,6 @@
 import { randomUUID } from 'crypto'
 import prisma from '@/lib/prisma'
 import { PAYMENT_METHOD_CASH } from '@/lib/pricing'
-import { getArgentinaNow } from '@/utils/generateTimeSlots'
 
 export interface BookingData {
   id?: string
@@ -26,53 +25,6 @@ export interface BookingData {
 
 // Valor por defecto invisible para la columna professionalName en la base de datos
 export const DEFAULT_PROFESSIONAL_NAME = 'Barbería General'
-
-// Fallback en memoria en caso de entorno serverless con filesystem de sólo lectura
-declare const globalThis: {
-  __memoryBookings?: BookingData[]
-} & typeof global
-
-const initialSampleBookings: BookingData[] = [
-  {
-    id: 'sample-1',
-    tenantId: 'tenant-golden-blade',
-    clientName: 'Lucas González',
-    clientPhone: '5492604654255',
-    serviceName: 'Corte y Barba',
-    professionalName: DEFAULT_PROFESSIONAL_NAME,
-    date: getArgentinaNow().dateStr,
-    time: '16:00',
-    status: 'CONFIRMED',
-    totalPrice: 18000,
-    paymentMethod: 'Efectivo / Transferencia en el local',
-    paymentStatus: 'PENDING',
-    clientNotes: 'Degradé medio y toalla caliente',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-  {
-    id: 'sample-2',
-    tenantId: 'tenant-golden-blade',
-    clientName: 'Martín Morales',
-    clientPhone: '5492604889911',
-    serviceName: 'Corte de Pelo',
-    professionalName: DEFAULT_PROFESSIONAL_NAME,
-    date: getArgentinaNow().dateStr,
-    time: '17:30',
-    status: 'CONFIRMED',
-    totalPrice: 15000,
-    paymentMethod: 'Mercado Pago',
-    paymentStatus: 'PAID',
-    paymentId: 'mp_pay_9823412',
-    clientNotes: 'Skin fade al ras',
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  },
-]
-
-if (!globalThis.__memoryBookings) {
-  globalThis.__memoryBookings = [...initialSampleBookings]
-}
 
 let postgresTableEnsured = false
 
@@ -127,19 +79,11 @@ export class SlotTakenError extends Error {
   }
 }
 
-function isUniqueViolation(error: unknown): boolean {
+function hasPrismaCode(error: unknown, code: string): boolean {
   return (
     typeof error === 'object' &&
     error !== null &&
-    (error as { code?: string }).code === 'P2002'
-  )
-}
-
-function isMissingTable(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    (error as { code?: string }).code === 'P2021'
+    (error as { code?: string }).code === code
   )
 }
 
@@ -158,19 +102,12 @@ async function getActiveBookings(
       select: { date: true, time: true },
     })
   try {
-    try {
-      return await query()
-    } catch (error) {
-      if (!isMissingTable(error)) throw error
-      await ensurePostgresBookingTable()
-      return await query()
-    }
+    return await query()
   } catch (error) {
-    console.warn('Prisma getActiveBookings fallback a memoria:', error)
-    return (globalThis.__memoryBookings || []).filter(
-      (b) =>
-        b.tenantId === tenantId && b.date >= from && b.date <= to && b.status !== 'CANCELLED'
-    )
+    // P2021: la tabla todavía no existe
+    if (!hasPrismaCode(error, 'P2021')) throw error
+    await ensurePostgresBookingTable()
+    return await query()
   }
 }
 
@@ -202,6 +139,7 @@ export async function getBookedTimes(
 
 /**
  * Crea una reserva garantizando 1 sola reserva activa por fecha/hora.
+ * Si la base no responde lanza el error: nunca se confirma una reserva que no quedó guardada.
  * Pasa un professionalName por defecto de forma invisible para mantener compatibilidad con la tabla.
  */
 export async function createBooking(data: BookingData): Promise<BookingData> {
@@ -248,108 +186,46 @@ export async function createBooking(data: BookingData): Promise<BookingData> {
         clientNotes: fullData.clientNotes || null,
       },
     })
-    if (globalThis.__memoryBookings) {
-      const idx = globalThis.__memoryBookings.findIndex((b) => b.id === created.id)
-      if (idx >= 0) {
-        globalThis.__memoryBookings[idx] = created as BookingData
-      } else {
-        globalThis.__memoryBookings.unshift(created as BookingData)
-      }
-    }
     return created as BookingData
   } catch (error) {
-    if (isUniqueViolation(error)) {
+    // P2002: violación de unicidad
+    if (hasPrismaCode(error, 'P2002')) {
       throw new SlotTakenError()
     }
-    console.warn('Prisma createBooking fallback a memoria:', error)
-    if (globalThis.__memoryBookings) {
-      globalThis.__memoryBookings.unshift(fullData)
-    }
-    return fullData
+    throw error
   }
 }
 
 export async function getBookings(tenantId?: string): Promise<BookingData[]> {
-  try {
-    await ensurePostgresBookingTable()
-    const whereClause = tenantId ? { tenantId } : {}
-    const list = await prisma.booking.findMany({
-      where: whereClause,
-      orderBy: [{ date: 'asc' }, { time: 'asc' }],
-    })
-    if (list.length > 0) {
-      const memory = globalThis.__memoryBookings || []
-      const listIds = new Set(list.map((b) => b.id))
-      const extraMemory = memory.filter((m) => {
-        if (!m.id || listIds.has(m.id)) return false
-        if (tenantId && m.tenantId && m.tenantId !== tenantId) return false
-        return true
-      })
-      return [...list, ...extraMemory].sort((a, b) => {
-        const d1 = `${a.date} ${a.time}`
-        const d2 = `${b.date} ${b.time}`
-        return d1.localeCompare(d2)
-      }) as BookingData[]
-    }
-  } catch (error) {
-    console.warn('Prisma getBookings fallback a memoria:', error)
-  }
-
-  const memory = globalThis.__memoryBookings || initialSampleBookings
-  const filtered = tenantId ? memory.filter((b) => !b.tenantId || b.tenantId === tenantId) : memory
-
-  return [...filtered].sort((a, b) => {
-    const d1 = `${a.date} ${a.time}`
-    const d2 = `${b.date} ${b.time}`
-    return d1.localeCompare(d2)
-  })
+  await ensurePostgresBookingTable()
+  return (await prisma.booking.findMany({
+    where: tenantId ? { tenantId } : {},
+    orderBy: [{ date: 'asc' }, { time: 'asc' }],
+  })) as BookingData[]
 }
 
 export async function getBookingById(id: string): Promise<BookingData | null> {
-  try {
-    await ensurePostgresBookingTable()
-    const booking = await prisma.booking.findUnique({
-      where: { id },
-    })
-    if (booking) return booking as BookingData
-  } catch (error) {
-    console.warn('Prisma getBookingById fallback a memoria:', error)
-  }
+  await ensurePostgresBookingTable()
+  return (await prisma.booking.findUnique({ where: { id } })) as BookingData | null
+}
 
-  const memory = globalThis.__memoryBookings || []
-  const found = memory.find((b) => b.id === id)
-  return found || null
+/** Actualiza una reserva. Devuelve null si no existe; si la base no responde lanza el error. */
+async function updateBooking(
+  id: string,
+  data: Partial<Pick<BookingData, 'status' | 'paymentStatus' | 'paymentId' | 'preferenceId'>>
+): Promise<BookingData | null> {
+  await ensurePostgresBookingTable()
+  try {
+    return (await prisma.booking.update({ where: { id }, data })) as BookingData
+  } catch (error) {
+    // P2025: el registro no existe
+    if (hasPrismaCode(error, 'P2025')) return null
+    throw error
+  }
 }
 
 export async function cancelBooking(id: string): Promise<BookingData | null> {
-  let updatedBooking: BookingData | null = null
-
-  try {
-    await ensurePostgresBookingTable()
-    const updated = await prisma.booking.update({
-      where: { id },
-      data: { status: 'CANCELLED' },
-    })
-    updatedBooking = updated as BookingData
-  } catch (error) {
-    console.warn('Prisma cancelBooking fallback a memoria:', error)
-  }
-
-  if (globalThis.__memoryBookings) {
-    const idx = globalThis.__memoryBookings.findIndex((b) => b.id === id)
-    if (idx >= 0) {
-      globalThis.__memoryBookings[idx] = {
-        ...globalThis.__memoryBookings[idx],
-        status: 'CANCELLED',
-        updatedAt: new Date(),
-      }
-      if (!updatedBooking) {
-        updatedBooking = globalThis.__memoryBookings[idx]
-      }
-    }
-  }
-
-  return updatedBooking
+  return updateBooking(id, { status: 'CANCELLED' })
 }
 
 export async function updateBookingPayment(
@@ -361,40 +237,10 @@ export async function updateBookingPayment(
     status?: string
   }
 ): Promise<BookingData | null> {
-  let updatedBooking: BookingData | null = null
-
-  try {
-    await ensurePostgresBookingTable()
-    const updated = await prisma.booking.update({
-      where: { id },
-      data: {
-        paymentStatus: paymentData.paymentStatus,
-        ...(paymentData.paymentId ? { paymentId: paymentData.paymentId } : {}),
-        ...(paymentData.preferenceId ? { preferenceId: paymentData.preferenceId } : {}),
-        ...(paymentData.status ? { status: paymentData.status } : {}),
-      },
-    })
-    updatedBooking = updated as BookingData
-  } catch (error) {
-    console.warn('Prisma updateBookingPayment fallback a memoria:', error)
-  }
-
-  if (globalThis.__memoryBookings) {
-    const idx = globalThis.__memoryBookings.findIndex((b) => b.id === id)
-    if (idx >= 0) {
-      globalThis.__memoryBookings[idx] = {
-        ...globalThis.__memoryBookings[idx],
-        paymentStatus: paymentData.paymentStatus,
-        paymentId: paymentData.paymentId || globalThis.__memoryBookings[idx].paymentId,
-        preferenceId: paymentData.preferenceId || globalThis.__memoryBookings[idx].preferenceId,
-        status: paymentData.status || globalThis.__memoryBookings[idx].status,
-        updatedAt: new Date(),
-      }
-      if (!updatedBooking) {
-        updatedBooking = globalThis.__memoryBookings[idx]
-      }
-    }
-  }
-
-  return updatedBooking
+  return updateBooking(id, {
+    paymentStatus: paymentData.paymentStatus,
+    ...(paymentData.paymentId ? { paymentId: paymentData.paymentId } : {}),
+    ...(paymentData.preferenceId ? { preferenceId: paymentData.preferenceId } : {}),
+    ...(paymentData.status ? { status: paymentData.status } : {}),
+  })
 }

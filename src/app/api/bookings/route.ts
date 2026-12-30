@@ -113,7 +113,11 @@ export async function POST(req: Request) {
           { status: 409 }
         )
       }
-      throw err
+      console.error('No se pudo guardar la reserva:', err)
+      return NextResponse.json(
+        { success: false, code: 'NOT_SAVED', error: 'No pudimos guardar tu reserva.' },
+        { status: 503 }
+      )
     }
 
     // Correos: aislados con try/catch, un fallo de Resend nunca revierte la reserva.

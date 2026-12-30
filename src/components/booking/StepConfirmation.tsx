@@ -30,6 +30,14 @@ import {
 } from '@/lib/pricing'
 import { GoogleSignInButton, type GoogleUserProfile } from '@/components/auth/GoogleSignInButton'
 
+/** El servidor no pudo guardar la reserva: se ofrece pedir el turno por WhatsApp. */
+export class BookingNotSavedError extends Error {
+  constructor() {
+    super('No pudimos guardar tu reserva, así que el turno todavía no está confirmado. Probá de nuevo en un momento o pedilo por WhatsApp.')
+    this.name = 'BookingNotSavedError'
+  }
+}
+
 interface StepConfirmationProps {
   tenant: TenantInfo
   service: ServiceItem
@@ -69,6 +77,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
 }) => {
   const [errors, setErrors] = useState<{ name?: string; phone?: string; paymentMethod?: string }>({})
   const [submitError, setSubmitError] = useState<string>('')
+  const [offerWhatsApp, setOfferWhatsApp] = useState<boolean>(false)
   const reduceMotion = useReducedMotion()
 
   const handleGoogleUser = useCallback(
@@ -174,6 +183,17 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
     return `https://wa.me/${TARGET_WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
   }, [date, formatDDMMYYYY, formatPrice, total, service.name, client.name, time, paymentMethod, TARGET_WHATSAPP_NUMBER])
 
+  // Pedido de turno manual, para cuando la reserva no se pudo guardar
+  const requestByWhatsAppUrl = `https://wa.me/${TARGET_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    [
+      'Hola, quise reservar desde la página pero no se pudo guardar. ¿Me anotás este turno?',
+      `👤 Cliente: ${client.name.trim()}`,
+      `✂️ Servicio: ${service.name} - ${formatPrice(total)}`,
+      `📅 Fecha: ${formatDDMMYYYY(date)}`,
+      `⏰ Hora: ${time}`,
+    ].join('\n')
+  )}`
+
   // Intercept confirm event: save to DB first to get unique ID, then open WhatsApp
   const handleConfirm = useCallback(async (e?: React.FormEvent) => {
     if (e) e.preventDefault()
@@ -184,6 +204,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
 
     setConfirmStatus('processing')
     setSubmitError('')
+    setOfferWhatsApp(false)
     try {
       // 1. Guardar primero el turno en la DB para obtener un ID único
       const bookingId = await onConfirmBooking(fullPhone, paymentMethod)
@@ -200,6 +221,7 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
     } catch (error) {
       console.error('Error confirming booking:', error)
       setSubmitError(error instanceof Error ? error.message : 'No se pudo confirmar la reserva.')
+      setOfferWhatsApp(error instanceof BookingNotSavedError)
       setConfirmStatus('idle')
     }
   }, [validate, client.phone, buildWhatsAppUrl, onConfirmBooking, paymentMethod, setConfirmStatus, embeddedPayment])
@@ -407,6 +429,17 @@ export const StepConfirmation: React.FC<StepConfirmationProps> = ({
           {submitError && (
             <div role="alert" className="p-3.5 rounded-xl bg-danger/10 border border-danger/40 text-sm text-zinc-100">
               {submitError}
+              {offerWhatsApp && (
+                <a
+                  href={requestByWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 w-full min-h-12 px-4 rounded-xl border border-white/[0.14] bg-white/[0.04] hover:bg-white/[0.07] font-semibold text-zinc-50 flex items-center justify-center gap-2 transition-colors"
+                >
+                  <MessageCircle className="w-5 h-5" aria-hidden />
+                  Pedir el turno por WhatsApp
+                </a>
+              )}
             </div>
           )}
 

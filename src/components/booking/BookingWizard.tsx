@@ -12,7 +12,7 @@ import { StepServiceAndProfessional } from './StepServiceAndProfessional'
 import { StepDateTime } from './StepDateTime'
 import { StepPanel } from './StepPanel'
 import { useAvailability } from './useAvailability'
-import { StepConfirmation } from './StepConfirmation'
+import { BookingNotSavedError, StepConfirmation } from './StepConfirmation'
 import { BookingSuccessTicket } from './BookingSuccessTicket'
 import { PaymentBrickPanel } from './PaymentBrickPanel'
 import { calculateTotal, normalizePaymentMethod, PAYMENT_METHOD_CASH, PAYMENT_METHOD_MP } from '@/lib/pricing'
@@ -324,6 +324,8 @@ export const BookingWizard: React.FC<BookingWizardProps> = ({
         setActivePanel(2)
         throw new Error(msg)
       }
+
+      if (data.code === 'NOT_SAVED') throw new BookingNotSavedError()
 
       if (!res.ok || !data.bookingId) {
         throw new Error(data.error || 'No se pudo guardar la reserva. Intentá nuevamente.')
